@@ -1,0 +1,28 @@
+{
+  "data": "2026-09-05 20:21",
+  "arquivo": "WIN$N_M5_BRUTO_COMPLETO.csv",
+  "janela_features": [
+    "09:00",
+    "10:59"
+  ],
+  "janela_alvo": [
+    "11:00",
+    "11:59"
+  ],
+  "esquema_label": "fixo",
+  "n_trabalho": 977,
+  "n_holdout": 244,
+  "n_features": 22,
+  "n_splits": 5,
+  "sementes_tabular": 10,
+  "sementes_dl": 3,
+  "distribuicao": {
+    "Lateral": 424,
+    "Venda": 418,
+    "Compra": 379
+  },
+  "melhor_geral": "CNN 1D",
+  "melhor_tabular": "Random Forest",
+  "permutacao_p": 0.01990049751243781,
+  "holdout_executado": true
+}

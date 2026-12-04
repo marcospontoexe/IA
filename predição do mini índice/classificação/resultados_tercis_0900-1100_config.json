@@ -1,0 +1,28 @@
+{
+  "data": "2026-09-05 18:43",
+  "arquivo": "WIN$N_M5_BRUTO_COMPLETO.csv",
+  "janela_features": [
+    "09:00",
+    "10:59"
+  ],
+  "janela_alvo": [
+    "11:00",
+    "11:59"
+  ],
+  "esquema_label": "tercis",
+  "n_trabalho": 912,
+  "n_holdout": 228,
+  "n_features": 22,
+  "n_splits": 5,
+  "sementes_tabular": 10,
+  "sementes_dl": 3,
+  "distribuicao": {
+    "Compra": 387,
+    "Lateral": 386,
+    "Venda": 367
+  },
+  "melhor_geral": "Regressão logística",
+  "melhor_tabular": "Regressão logística",
+  "permutacao_p": 0.03482587064676617,
+  "holdout_executado": true
+}
