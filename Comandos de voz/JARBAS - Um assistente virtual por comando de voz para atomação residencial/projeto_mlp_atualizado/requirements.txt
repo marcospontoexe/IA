@@ -1,0 +1,12 @@
+# Python 3.10 ou mais novo. Testado no Windows com Python 3.14.
+numpy>=1.24
+scipy>=1.10
+pandas>=2.0
+matplotlib>=3.7
+sounddevice>=0.4.6   # microfone. No Ubuntu também: sudo apt install libportaudio2
+torch>=2.2           # no Ubuntu, a versão só para CPU é bem menor: pip install torch --index-url https://download.pytorch.org/whl/cpu
+silero-vad>=5.1      # detector de voz (o modelo vem dentro do pacote, sem internet)
+onnxruntime>=1.16    # roda o Silero VAD em ONNX; sem ele, o VAD usa TorchScript
+
+# Opcional, para publicar os comandos por MQTT (python jarbas.py --mqtt <broker>):
+# paho-mqtt>=2.0
