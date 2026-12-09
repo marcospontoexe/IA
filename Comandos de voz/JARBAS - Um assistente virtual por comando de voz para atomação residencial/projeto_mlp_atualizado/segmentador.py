@@ -1,10 +1,11 @@
 """Segmentação: acha onde a fala começa e recorta um trecho de tamanho fixo.
 
 Usa o Silero VAD (detector de voz baseado em rede neural) no lugar do limiar de
-energia do TCC, que era sensível a ruído e ao volume do microfone. A mesma função
-`recortar_fala` é usada pelo mfcc.py (áudios do banco) e pelo jarbas.py (áudio do
-microfone), então o recorte é feito do mesmo jeito no treino e na execução:
-o trecho começa PRE_GRAVACAO (0,3 s) antes da fala e dura DURACAO_RECORTE (1,1 s).
+energia do TCC, que era sensível a ruído e ao volume do microfone. O recorte é feito
+do mesmo jeito no treino e na execução: o trecho começa PRE_GRAVACAO (0,3 s) antes da
+fala e dura DURACAO_RECORTE (1,1 s). O mfcc.py e o `jarbas.py --wav` usam `recortar_fala`,
+que procura a fala no arquivo inteiro. No microfone, o jarbas.py chama `recortar` com o
+início marcado pelo VAD em tempo real, sem o ajuste de volume de `trechos_de_fala`.
 """
 import warnings
 

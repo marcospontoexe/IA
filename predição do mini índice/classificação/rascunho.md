@@ -10,7 +10,7 @@
 * Usar data augmentation
 
 ################
-as evidencia do holdout serão apagadas quando termiar de editar o notebook.
+
 
 * usar mont carlo para testar o backtest?
 * estrategia beat the market de 2024.
