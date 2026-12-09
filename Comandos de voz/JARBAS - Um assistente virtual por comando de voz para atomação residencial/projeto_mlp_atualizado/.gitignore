@@ -1,0 +1,5 @@
+# CSVs de atributos: são grandes (~45 MB) e o mfcc.py gera de novo a partir dos áudios
+dados/
+# ambiente virtual do Python
+.venv/
+.ipynb_checkpoints/
