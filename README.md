@@ -10,11 +10,11 @@ Neste trabalho foi desenvolvido um assistente virtual embarcado em uma placa de 
 O assistente é ativado através do comando “Jarbas”, que é o nome que lhe foi atribuído. Depois de ativar o assistente, o usuário pode comandar os eletrodomésticos da casa através de comandos curtos como, por exemplo, “ligue tv” ou “desligue ar-condicionado”. 
 
 
-Nesta primeira versão do assistente foram programados [dez comandos](https://github.com/marcospontoexe/IA/tree/main/Comandos%20de%20voz/Banco_de_palavras) (“Jarbas”, “Ligue”, “Desligue”, “Música”, “Sala”, “Quarto”, “Cozinha”, “Ar-condicionado”, “Tv” e “Café”). Para a construção desta base de dados de comandos, foram gravadas locuções dos dez comandos escolhidos por um grupo de 62 voluntários, incluindo homens, muheres e crianças. Além dos exemplos gravados, foram utilizadas técnicas de **Data Augmentation** para ampliar a base de dados com o intuito de aumentar a robustez da RNA treinada.
+Nesta primeira versão do assistente foram programados [dez comandos](https://github.com/marcospontoexe/IA/tree/main/Comandos%20de%20voz/JARBAS%20-%20Um%20assistente%20virtual%20por%20comando%20de%20voz%20para%20atoma%C3%A7%C3%A3o%20residencial/dataset) (“Jarbas”, “Ligue”, “Desligue”, “Música”, “Sala”, “Quarto”, “Cozinha”, “Ar-condicionado”, “Tv” e “Café”). Para a construção desta base de dados de comandos, foram gravadas locuções dos dez comandos escolhidos por um grupo de 62 voluntários, incluindo homens, muheres e crianças. Além dos exemplos gravados, foram utilizadas técnicas de **Data Augmentation** para ampliar a base de dados com o intuito de aumentar a robustez da RNA treinada.
 
 
 ### Banco de dados
-Para realizar a gravação dos voluntários, foi usado o código [Banco_Dados.py](https://github.com/marcospontoexe/IA/tree/main/Comandos%20de%20voz/JARBAS%20-%20Um%20assistente%20virtual%20por%20comando%20de%20voz%20para%20atoma%C3%A7%C3%A3o%20residencial/Banco%20de%20dados). Este código grava automaticamente três áudios de dois segundos para cada 
+Para realizar a gravação dos voluntários, foi usado o código [Banco_Dados.py](https://github.com/marcospontoexe/IA/tree/main/Comandos%20de%20voz/JARBAS%20-%20Um%20assistente%20virtual%20por%20comando%20de%20voz%20para%20atoma%C3%A7%C3%A3o%20residencial/projeto_tcc%28back_up%29/Banco%20de%20dados). Este código grava automaticamente três áudios de dois segundos para cada 
 comando, com uma frequência de amostragem de 16000 bits por segundo. 
 
 
@@ -46,7 +46,7 @@ através de um **filtro FIR de primeira ordem**, de resposta aproximadamente +6d
 fundamental. A imagem a baixo mostra o comando de áudio "Jarbas"sem o filtro de pré-ênfase no
 primeiro gráfico, e o áudio filtrado no segundo gráfico.
 
-![Filtro de pré-enfase](https://github.com/marcospontoexe/IA/blob/main/Comandos%20de%20voz/imagens/pr%C3%A9%20enfase.png)
+![Filtro de pré-enfase](https://github.com/marcospontoexe/IA/blob/main/Comandos%20de%20voz/JARBAS%20-%20Um%20assistente%20virtual%20por%20comando%20de%20voz%20para%20atoma%C3%A7%C3%A3o%20residencial/imagens/pr%C3%A9%20enfase.png)
 
 
 #### Normalização
@@ -55,7 +55,7 @@ A normalização é um processo em que o sinal de áudio passa por um ajuste de 
 
 #### Segmentação do áudio
 A segmentação do áudio é utilizada para selecionar as principais informações do sinal, separando o comando dito, de regiões de silêncio, que não contém informação alguma sobre o comando de áudio.
-Para isso, foi desenvolvido um [algoritmo de segmentação](https://github.com/marcospontoexe/IA/tree/main/Comandos%20de%20voz/JARBAS%20-%20Um%20assistente%20virtual%20por%20comando%20de%20voz%20para%20atoma%C3%A7%C3%A3o%20residencial/Tratamento%20do%20banco%20de%20dados%20e%20filtro%20mfcc) "segmentador.py" **baseado na energia contida no comando falado**, já que a região não falada possui apenas ruído de fundo, em que a energia é muito baixa.
+Para isso, foi desenvolvido um [algoritmo de segmentação](https://github.com/marcospontoexe/IA/tree/main/Comandos%20de%20voz/JARBAS%20-%20Um%20assistente%20virtual%20por%20comando%20de%20voz%20para%20atoma%C3%A7%C3%A3o%20residencial/projeto_tcc%28back_up%29/Tratamento%20do%20banco%20de%20dados%20e%20filtro%20mfcc) "segmentador.py" **baseado na energia contida no comando falado**, já que a região não falada possui apenas ruído de fundo, em que a energia é muito baixa.
 
 
 A lógica por trás do algoritmo é detectar o início do comando a partir do limiar inferior
@@ -68,7 +68,7 @@ Após o áudio ser processador pelo **segmentador.py**, passou de 32000 para 176
 
 A figura a baixo mostra a segmentação do comando "jarbas". No primeiro gráfico a energia ao longo do tempo, no segundo gráfico o áudio original, no terceiro gráfico a região não falada está zerada, no quarto gráfico o aúdio segmentado.
 
-![Processo de segmentação do áudio](https://github.com/marcospontoexe/IA/blob/main/Comandos%20de%20voz/imagens/segmentador.png). 
+![Processo de segmentação do áudio](https://github.com/marcospontoexe/IA/blob/main/Comandos%20de%20voz/JARBAS%20-%20Um%20assistente%20virtual%20por%20comando%20de%20voz%20para%20atoma%C3%A7%C3%A3o%20residencial/imagens/segmentador.png). 
 
 
 
@@ -76,7 +76,7 @@ A figura a baixo mostra a segmentação do comando "jarbas". No primeiro gráfic
 Para alimentar uma RNA para reconhecimento de comandos vocálicos adequadamente, é necessário descartar componentes irrelevantes daquele padrão vocálico analisado, como por exemplo; ruído de fundo, emoção, gênero, entre outras características desnecessárias, tornando o processamento mais rápido e o reconhecimento mais eficiente. 
 
 
-A extração usando MFCC é baseada em duas características da audição humana: a resposta em frequência da membrana basilar, onde existe uma banda crítica (leia a seção [2.4](https://github.com/marcospontoexe/IA/blob/main/Comandos%20de%20voz/JARBAS%20-%20Um%20assistente%20virtual%20por%20comando%20de%20voz%20para%20atoma%C3%A7%C3%A3o%20residencial/JARBAS%20-%20Um%20assistente%20virtual%20por%20comando%20de%20voz%20para%20atoma%C3%A7%C3%A3o%20residencial.pdf)) é também a característica de excitações de compressão não lineares do nervo auditivo, geralmente é necessário 8 vezes mais energia para dobrar a intensidade de um sinal de áudio. Todo esse processamento é realizado pelo código [mfcc.py](https://github.com/marcospontoexe/IA/blob/main/Comandos%20de%20voz/JARBAS%20-%20Um%20assistente%20virtual%20por%20comando%20de%20voz%20para%20atoma%C3%A7%C3%A3o%20residencial/Tratamento%20do%20banco%20de%20dados%20e%20filtro%20mfcc/mfcc.py)
+A extração usando MFCC é baseada em duas características da audição humana: a resposta em frequência da membrana basilar, onde existe uma banda crítica (leia a seção [2.4](https://github.com/marcospontoexe/IA/blob/main/Comandos%20de%20voz/JARBAS%20-%20Um%20assistente%20virtual%20por%20comando%20de%20voz%20para%20atoma%C3%A7%C3%A3o%20residencial/JARBAS%20-%20Um%20assistente%20virtual%20por%20comando%20de%20voz%20para%20atoma%C3%A7%C3%A3o%20residencial.pdf)) é também a característica de excitações de compressão não lineares do nervo auditivo, geralmente é necessário 8 vezes mais energia para dobrar a intensidade de um sinal de áudio. Todo esse processamento é realizado pelo código [mfcc.py](https://github.com/marcospontoexe/IA/blob/main/Comandos%20de%20voz/JARBAS%20-%20Um%20assistente%20virtual%20por%20comando%20de%20voz%20para%20atoma%C3%A7%C3%A3o%20residencial/projeto_tcc%28back_up%29/Tratamento%20do%20banco%20de%20dados%20e%20filtro%20mfcc/mfcc.py)
 
 Após o audio segmentado (com 17600 amostras) ser processado pelo código "mfcc.py", passou a ter apenas 130 amostras, que serão fornecidas à camada de entrada de RNA. Essas 130 amostras são as componentes cepstrais, que contém informação sobre a energia encontrada nas frequências que compõem aquele sinal de áudio.
 
