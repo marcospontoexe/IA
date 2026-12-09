@@ -21,10 +21,10 @@ finalTeste = 4          # valor final dos comandos usados para validação da rn
 
 diretorio_atual = os.path.dirname(os.path.realpath(__file__))  # Diretório do script atual
 diretorio_pai = os.path.dirname(diretorio_atual)  # Diretório pai do diretório atual
-diretorio_avo = os.path.dirname(diretorio_pai)  # Diretório avó do diretório pai
-pasta = f"{diretorio_avo}/Banco_de_palavras"
+diretorio_avo = os.path.dirname(diretorio_pai)  # pasta do JARBAS, onde fica o dataset
+pasta = os.path.join(diretorio_avo, "dataset")  # banco de áudios, com uma pasta por comando
 
-# pasta = '../../Banco_de_palavras'
+# pasta = '../../dataset'
 
 # processamento e geração das componentes cepstrais para o dataset de treinamento da rna
 for comando in range(quantidadeComandos):
