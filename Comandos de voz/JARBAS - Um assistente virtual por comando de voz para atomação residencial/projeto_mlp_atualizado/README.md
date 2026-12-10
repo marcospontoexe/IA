@@ -12,7 +12,7 @@ Esta pasta tem a versão nova do JARBAS, o assistente de voz do meu TCC de 2018.
 
 ## O que mudou em relação ao TCC
 
-O código original está em [../projeto_tcc(back_up)/](../projeto_tcc%28back_up%29/). Ele rodava numa Orange Pi, em Python 2, com a biblioteca PyBrain. A versão nova:
+O TCC rodava numa Orange Pi, em Python 2, com a biblioteca PyBrain. O código dele está nos anexos do PDF, e uma adaptação desse código para Python 3 está em [../projeto_tcc(back_up)/](../projeto_tcc%28back_up%29/). A versão nova:
 
 - calcula os atributos num módulo único (`features.py`), usado no treino e na execução; no TCC havia cópias desse cálculo que divergiam;
 - acha o começo da fala com o detector de voz Silero VAD e guarda 300 ms antes dele, no lugar do limiar de energia fixo;
@@ -96,11 +96,13 @@ O modelo gravado em `modelo/jarbas_mlp.pt` foi avaliado no conjunto de teste, qu
 
 Fonte: saída do `python treino.py` (também gravada em `modelo/relatorio.json`), com os dados gerados pelo `python mfcc.py` e a semente 2018. O teste tem 208 exemplos: 189 de comandos e 19 de "desconhecido".
 
-Para comparar com o TCC nos **mesmos** arquivos, o notebook aplica o método original (segmentação por energia, MFCC de 10 quadros de 110 ms e a rede de 36 neurônios do `rna_treino/treino.py`, reescrita em PyTorch) às mesmas 859 gravações de treino e 189 de teste, só com os 10 comandos.
+O TCC relata 93 % de acerto nos áudios de teste (seção 4.3 do PDF, figura 26) e acerto acima de 80 % nos testes com o assistente, em ambiente limpo e com ruído (capítulo 5). Esses números vêm de outros arquivos de teste e de atributos de 2018 que não podem ser recalculados a partir do banco atual, então não se comparam diretamente com a tabela acima.
+
+Para ter uma comparação nos **mesmos** arquivos, o notebook aplica o método da adaptação em Python 3 do código do TCC (segmentação por energia, MFCC de 10 quadros de 110 ms e a rede de 36 neurônios do `rna_treino/treino.py`, reescrita em PyTorch) às mesmas 859 gravações de treino e 189 de teste, só com os 10 comandos. Esse resultado vale para a adaptação, e não para a rede do TCC, que o PDF descreve com outros valores de treino (180 épocas e taxa de aprendizado entre 0,005 e 0,008).
 
 | Método | Acerto nos mesmos 189 arquivos de teste |
 | --- | --- |
-| TCC (2018) | 54,3 % (média de 3 sementes: 50,3 %, 55,0 % e 57,7 %) |
+| Adaptação do TCC em Python 3 | 54,3 % (média de 3 sementes: 50,3 %, 55,0 % e 57,7 %) |
 | Versão nova | 84,7 % |
 
 Fonte: seção 6.3 do [notebook](jarbas_atualizado.ipynb). Nele também estão a variação com a semente (79,3 % ± 1,1 % no teste completo, em 5 treinos) e a matriz de confusão.

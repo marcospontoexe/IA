@@ -1,4 +1,6 @@
+* na sesão "3.2 Como o ouvido humano separa as frequências" inclua as figuras 10 e 11 do pdf, como exemplo para facilitar a compreensão
 
+* explique quais variáveis da pra usar com os codigos criados
 
 
 * A interface "com uma cara" do seu rascunho se encaixa bem nos estados que já existem (repouso, acordado, comando executado).
