@@ -29,6 +29,7 @@ Os scripts estão na ordem em que são usados.
 | Arquivo | O que faz |
 | --- | --- |
 | `banco_dados.py` | Grava novos exemplos pelo microfone: 2 s, mono, 16 kHz, 16 bits, com um código para o voluntário no lugar do nome |
+| `gravar_ruido.py` | Opcional: grava o ruído da casa (TV, ventilador, rua) em `ruidos/`, para o `mfcc.py` misturar às cópias do treino |
 | `segmentador.py` | Acha onde a fala começa (Silero VAD) e recorta 1,1 s a partir de 0,3 s antes dela |
 | `features.py` | Transforma o recorte em 108 quadros × 13 coeficientes MFCC (1404 números) |
 | `aumento.py` | Cria cópias modificadas dos áudios de treino (velocidade, deslocamento, reverberação, ruído, ganho) |
@@ -40,23 +41,23 @@ Os scripts estão na ordem em que são usados.
 
 ## Como rodar
 
-**Pré-requisitos:** Python 3.10 ou mais novo, um microfone e os áudios em `../dataset/`. Foi testado com o Python 3.14 no Windows; o Ubuntu não foi testado.
+**Pré-requisitos:** Python 3.10 ou mais novo, um microfone e os áudios em `../dataset/`. Foi testado com o Python 3.14 no Windows 10 e com o Python 3.12 no Ubuntu 24.04; no Ubuntu, a captura pelo microfone não foi testada. O passo a passo detalhado, desde o download do projeto até os problemas mais comuns, está na seção 8 do [notebook](jarbas_atualizado.ipynb).
 
-1. Crie um ambiente virtual e instale as dependências. No Ubuntu, instale antes a biblioteca de áudio do sistema e, se quiser um download bem menor, o PyTorch só para CPU.
+1. Nesta pasta, crie um ambiente virtual, ative e instale as dependências. O ambiente fica na sua pasta de usuário porque, dentro do projeto, os caminhos do PyTorch passariam do limite de 260 caracteres do Windows.
 
    ```bash
    # Ubuntu
-   sudo apt install libportaudio2
-   python3 -m venv .venv
-   source .venv/bin/activate
+   sudo apt install python3-venv libportaudio2
+   python3 -m venv ~/venv-jarbas
+   source ~/venv-jarbas/bin/activate
    pip install torch --index-url https://download.pytorch.org/whl/cpu
    pip install -r requirements.txt
    ```
 
    ```powershell
    # Windows (PowerShell)
-   python -m venv .venv
-   .venv\Scripts\Activate.ps1
+   python -m venv "$HOME\venv-jarbas"
+   & "$HOME\venv-jarbas\Scripts\Activate.ps1"
    pip install -r requirements.txt
    ```
 
@@ -80,7 +81,11 @@ Os scripts estão na ordem em que são usados.
    python jarbas.py --mqtt 192.168.0.10     # também publica "tv_ligue" no tópico "jarbas"
    ```
 
+Todos os scripts mostram as opções com `--help`, e a seção 5 do notebook explica cada uma. Para receber os comandos no celular por MQTT, veja a seção 5.8 dele.
+
 Para gravar mais exemplos, use `python banco_dados.py --locutor v07`, trocando `v07` pelo código do voluntário, e depois rode os passos 2 e 3 de novo.
+
+Para a rede se acostumar com o barulho da sua casa, use `python gravar_ruido.py --nome ventilador`, trocando `ventilador` pelo nome do ruído, e rode os passos 2 e 3 de novo. Sem outras opções, ele grava 30 s; `--segundos 60` muda a duração. Use o mesmo microfone do assistente e não deixe ninguém dizer os comandos durante a gravação. Com arquivos em `ruidos/`, metade dos ruídos sorteados para o treino vem deles; a validação e o teste não mudam. Os `.wav` dessa pasta vão para o GitHub com o projeto; ouça cada um antes de publicar, porque podem ter conversas ao fundo. O modelo publicado aqui foi treinado sem nenhum, e o efeito deles no acerto ainda não foi medido.
 
 **Como verificar se deu certo:** `python jarbas.py --wav ../dataset/10-Jarbas/2.wav` deve responder `jarbas`. No modo com microfone, cada fala aparece como uma linha `ouvi: <classe> (confiança …)`.
 
@@ -96,13 +101,13 @@ O modelo gravado em `modelo/jarbas_mlp.pt` foi avaliado no conjunto de teste, qu
 
 Fonte: saída do `python treino.py` (também gravada em `modelo/relatorio.json`), com os dados gerados pelo `python mfcc.py` e a semente 2018. O teste tem 208 exemplos: 189 de comandos e 19 de "desconhecido".
 
-O TCC relata 93 % de acerto nos áudios de teste (seção 4.3 do PDF, figura 26) e acerto acima de 80 % nos testes com o assistente, em ambiente limpo e com ruído (capítulo 5). Esses números vêm de outros arquivos de teste e de atributos de 2018 que não podem ser recalculados a partir do banco atual, então não se comparam diretamente com a tabela acima.
+O TCC relata 93 % de acerto nos áudios de teste (seção 4.3 do PDF, figura 26) e acerto acima de 80 % nos testes com o assistente, em ambiente limpo e com ruído (capítulo 5). Esses números vêm de outro conjunto de gravações: quase metade das que estão hoje no banco não estava no experimento de 2018 guardado no repositório, e elas são mais difíceis (seção 2 do notebook). Por isso, não se comparam diretamente com a tabela acima.
 
-Para ter uma comparação nos **mesmos** arquivos, o notebook aplica o método da adaptação em Python 3 do código do TCC (segmentação por energia, MFCC de 10 quadros de 110 ms e a rede de 36 neurônios do `rna_treino/treino.py`, reescrita em PyTorch) às mesmas 859 gravações de treino e 189 de teste, só com os 10 comandos. Esse resultado vale para a adaptação, e não para a rede do TCC, que o PDF descreve com outros valores de treino (180 épocas e taxa de aprendizado entre 0,005 e 0,008).
+Para ter uma comparação nos **mesmos** arquivos, o notebook treina e testa a adaptação em Python 3 do código do TCC com as mesmas 859 gravações de treino e 189 de teste, só com os 10 comandos. Ela usa os parâmetros do PDF: segmentação por energia com limiar de 7 %, MFCC de 10 quadros de 110 ms e rede de 36 neurônios com taxa de aprendizado 0,005, momentum 0,06 e 180 épocas.
 
 | Método | Acerto nos mesmos 189 arquivos de teste |
 | --- | --- |
-| Adaptação do TCC em Python 3 | 54,3 % (média de 3 sementes: 50,3 %, 55,0 % e 57,7 %) |
+| Adaptação do TCC em Python 3, com os parâmetros do PDF | 63,0 % (média de 3 sementes: 60,8 %, 60,8 % e 67,2 %) |
 | Versão nova | 84,7 % |
 
 Fonte: seção 6.3 do [notebook](jarbas_atualizado.ipynb). Nele também estão a variação com a semente (79,3 % ± 1,1 % no teste completo, em 5 treinos) e a matriz de confusão.
@@ -111,5 +116,5 @@ Fonte: seção 6.3 do [notebook](jarbas_atualizado.ipynb). Nele também estão a
 
 - Os exemplos da classe "desconhecido" são sintéticos (palavras invertidas, palavras emendadas e ruído), e a rede ainda erra muito nessa classe. Gravações reais com o `banco_dados.py` resolvem isso melhor.
 - "Jarbas" tem só 60 gravações, contra 124 a 133 dos outros comandos.
-- Todo o banco foi gravado com o microfone da Orange Pi; o microfone de um computador soa diferente.
+- Quase todo o banco foi gravado com o microfone da Orange Pi; o microfone de um computador soa diferente.
 - A MLP recebe o MFCC achatado num vetor e perde acerto quando a palavra começa mais cedo ou mais tarde no recorte. A próxima etapa é uma CNN pequena sobre o espectrograma log-Mel (veja a seção 7 do notebook).
