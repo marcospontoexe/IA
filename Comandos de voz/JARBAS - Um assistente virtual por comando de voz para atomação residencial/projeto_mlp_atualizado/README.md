@@ -81,6 +81,8 @@ Os scripts estão na ordem em que são usados.
    python jarbas.py --mqtt 192.168.0.10     # também publica "tv_ligue" no tópico "jarbas"
    ```
 
+**Da segunda vez em diante:** o passo 1 não se repete. Abra um terminal, ative o ambiente, entre nesta pasta e rode `python jarbas.py`. Os passos 2 e 3 só são necessários de novo se as gravações ou as configurações mudarem; a seção 8.5 do notebook mostra cada caso.
+
 Todos os scripts mostram as opções com `--help`, e a seção 5 do notebook explica cada uma. Para receber os comandos no celular por MQTT, veja a seção 5.8 dele.
 
 Para gravar mais exemplos, use `python banco_dados.py --locutor v07`, trocando `v07` pelo código do voluntário, e depois rode os passos 2 e 3 de novo.
