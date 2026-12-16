@@ -9,7 +9,7 @@ Transformações (cada cópia sorteia algumas):
 - deslocamento no tempo de até ±80 ms (tolerância a erros do VAD);
 - reverberação sintética (sala com tempo de reverberação de 0,2 a 0,7 s);
 - ruído de fundo (pedaços sem fala das próprias gravações de treino, ruído colorido
-  ou arquivos da pasta `ruidos/`), com relação sinal-ruído de 5 a 25 dB;
+  ou, se houver, o ruído da casa gravado em `ruidos/`), com relação sinal-ruído de 5 a 25 dB;
 - ganho de ±6 dB.
 """
 from fractions import Fraction
@@ -17,7 +17,7 @@ from fractions import Fraction
 import numpy as np
 from scipy.signal import fftconvolve, resample_poly
 
-from config import FS
+from config import FS, PROPORCAO_RUIDOS
 
 
 def ajustar(x, n):
@@ -66,15 +66,44 @@ def ruido_colorido(n, rng):
     return (y / (np.std(y) + 1e-9)).astype(np.float32)
 
 
-def trecho_de_ruido(n, rng, banco_ruidos):
-    """Pedaço de n amostras de um ruído do banco (ou ruído colorido, se o banco estiver vazio)."""
+def pedaco(r, n, rng):
+    """n amostras seguidas de r, a partir de um ponto sorteado (r é repetido se for curto)."""
+    if len(r) < n:
+        r = np.tile(r, n // max(len(r), 1) + 1)
+    ini = rng.integers(0, len(r) - n + 1)
+    return r[ini: ini + n]
+
+
+class RuidosDaCasa:
+    """Gravações da pasta `ruidos/` (feitas com o gravar_ruido.py), usadas só no treino.
+
+    Uma fração fixa dos sorteios (PROPORCAO_RUIDOS) usa a pasta, seja qual for o número de
+    arquivos, e todos os arquivos têm a mesma chance. O sorteio é próprio, separado do `rng`
+    do mfcc.py: pôr ou tirar arquivos muda só o ruído do treino. A validação e o teste
+    continuam idênticos, e dá para comparar o acerto com e sem a pasta.
+    """
+
+    def __init__(self, audios, semente):
+        self.audios = audios
+        self.rng = np.random.default_rng([semente, 1])
+
+    def sortear(self, n):
+        """Pedaço de n amostras de um dos arquivos, ou None quando o sorteio não cai na pasta."""
+        if not self.audios or self.rng.random() >= PROPORCAO_RUIDOS:
+            return None
+        return pedaco(self.audios[self.rng.integers(len(self.audios))], n, self.rng)
+
+
+def trecho_de_ruido(n, rng, banco_ruidos, da_casa=None):
+    """Pedaço de n amostras de ruído: da casa (RuidosDaCasa), se for sorteado; senão, de um
+    trecho sem fala do banco ou ruído colorido."""
     if banco_ruidos and rng.random() < 0.6:
-        r = banco_ruidos[rng.integers(len(banco_ruidos))]
-        if len(r) < n:
-            r = np.tile(r, n // max(len(r), 1) + 1)
-        ini = rng.integers(0, len(r) - n + 1)
-        return r[ini: ini + n]
-    return ruido_colorido(n, rng)
+        ruido = pedaco(banco_ruidos[rng.integers(len(banco_ruidos))], n, rng)
+    else:
+        ruido = ruido_colorido(n, rng)
+    # o sorteio acima é feito sempre, para o `rng` seguir igual com e sem a pasta ruidos/
+    ruido_da_casa = da_casa.sortear(n) if da_casa else None
+    return ruido if ruido_da_casa is None else ruido_da_casa
 
 
 def somar_ruido(x, ruido, snr_db):
@@ -83,7 +112,7 @@ def somar_ruido(x, ruido, snr_db):
     return (x + ruido * np.sqrt(p_sinal / (p_ruido * 10 ** (snr_db / 10)))).astype(np.float32)
 
 
-def aumentar(x, rng, banco_ruidos):
+def aumentar(x, rng, banco_ruidos, da_casa=None):
     """Uma cópia transformada do recorte x (mesmo tamanho)."""
     y = np.asarray(x, dtype=np.float32).copy()
     if rng.random() < 0.5:
@@ -93,6 +122,6 @@ def aumentar(x, rng, banco_ruidos):
     if rng.random() < 0.5:
         y = reverberar(y, rng)
     if rng.random() < 0.8:
-        y = somar_ruido(y, trecho_de_ruido(len(y), rng, banco_ruidos), rng.uniform(5, 25))
+        y = somar_ruido(y, trecho_de_ruido(len(y), rng, banco_ruidos, da_casa), rng.uniform(5, 25))
     y = y * 10 ** (rng.uniform(-6, 6) / 20)
     return np.clip(y, -1.0, 1.0).astype(np.float32)

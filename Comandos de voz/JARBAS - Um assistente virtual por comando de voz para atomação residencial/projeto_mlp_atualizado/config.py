@@ -8,7 +8,7 @@ from pathlib import Path
 PASTA_PROJETO = Path(__file__).resolve().parent
 PASTA_DATASET = PASTA_PROJETO.parent / "dataset"   # banco de áudios do TCC e gravações novas
 PASTA_DADOS = PASTA_PROJETO / "dados"               # CSVs gerados pelo mfcc.py
-PASTA_RUIDOS = PASTA_PROJETO / "ruidos"             # (opcional) .wav de ruído de fundo para o aumento
+PASTA_RUIDOS = PASTA_PROJETO / "ruidos"             # (opcional) ruído da casa, gravado pelo gravar_ruido.py
 PASTA_MODELO = PASTA_PROJETO / "modelo"
 ARQUIVO_MODELO = PASTA_MODELO / "jarbas_mlp.pt"
 
@@ -32,3 +32,6 @@ PRE_GRAVACAO = 0.3       # s, áudio mantido antes do início da fala detectado 
 PROPORCAO_TREINO, PROPORCAO_VALIDACAO = 0.70, 0.15   # o resto (0,15) vai para o teste
 ARQUIVOS_POR_LOCUTOR_TCC = 3   # no banco do TCC, cada voluntário gravou 3 vezes seguidas
 SEMENTE = 2018
+
+# --- Aumento de dados ---------------------------------------------------------------
+PROPORCAO_RUIDOS = 0.5   # com arquivos em ruidos/, fração dos sorteios de ruído do treino que usa a pasta

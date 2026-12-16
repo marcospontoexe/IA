@@ -7,7 +7,8 @@ A ordem das etapas importa:
 3. recorta a fala de cada áudio (segmentador.py, com o VAD);
 4. cria exemplos da classe "desconhecido" dentro de cada conjunto, a partir dos
    áudios daquele conjunto (palavras invertidas, palavras emendadas e só ruído);
-5. aumenta os dados SÓ do treino (aumento.py), equilibrando as classes;
+5. aumenta os dados SÓ do treino (aumento.py), equilibrando as classes; se houver .wav
+   em ruidos/ (gravar_ruido.py), metade dos ruídos sorteados vem de lá;
 6. calcula os atributos (features.py) e grava em dados/:
    treino.csv, validacao.csv, teste.csv e teste_ruido.csv (o teste com ruído de fundo).
 
@@ -81,7 +82,7 @@ def separar_por_locutor(gravacoes, rng):
         g["conjunto"] = destino[g["grupo"]]
 
 
-def desconhecidos_sinteticos(comandos, banco_ruidos, n, rng):
+def desconhecidos_sinteticos(comandos, banco_ruidos, n, rng, da_casa=None):
     """n gravações de "desconhecido" feitas com os áudios de UM conjunto:
     - invertido: a palavra tocada de trás para frente (parece fala, mas não é comando);
     - emendado: o começo de uma palavra com o final de outra, de classes diferentes;
@@ -101,7 +102,7 @@ def desconhecidos_sinteticos(comandos, banco_ruidos, n, rng):
             audio = np.concatenate([a["audio"][:meio_a], b["audio"][meio_b:]])
             origem = f"emendado:{a['origem']}+{b['origem']}"
         else:
-            ruido = A.trecho_de_ruido(int(C.DURACAO_GRAVACAO * C.FS), rng, banco_ruidos)
+            ruido = A.trecho_de_ruido(int(C.DURACAO_GRAVACAO * C.FS), rng, banco_ruidos, da_casa)
             audio = ruido * (rng.uniform(0.003, 0.03) / (np.sqrt(np.mean(ruido ** 2)) + 1e-9))
             origem = "ruido"
         novos.append({"audio": audio.astype(np.float32), "rotulo": C.CLASSE_DESCONHECIDO,
@@ -110,12 +111,15 @@ def desconhecidos_sinteticos(comandos, banco_ruidos, n, rng):
 
 
 def ler_ruidos_externos():
-    """(Opcional) arquivos .wav de ruído de fundo colocados em ruidos/ — TV, ventilador, rua…"""
+    """(Opcional) ruído da casa gravado em ruidos/ pelo gravar_ruido.py: TV, ventilador, rua…"""
     ruidos = []
-    for caminho in sorted(C.PASTA_RUIDOS.glob("*.wav")) if C.PASTA_RUIDOS.exists() else []:
-        audio, _ = ler_wav(caminho)
-        if audio is not None and len(audio) >= C.FS // 2:
-            ruidos.append(audio)
+    for caminho in sorted(C.PASTA_RUIDOS.glob("*.wav")):
+        audio, problema = ler_wav(caminho)
+        if audio is None or len(audio) < C.FS // 2:
+            print(f"    ruído ignorado: {caminho.name}: {problema or 'menos de 0,5 s'}")
+            continue
+        ruidos.append(audio)
+    print(f"    ruídos da casa (pasta ruidos/): {len(ruidos)} arquivo(s), {sum(map(len, ruidos)) / C.FS:.0f} s")
     return ruidos
 
 
@@ -156,7 +160,7 @@ def main():
                         for p in [S.partes_sem_fala(g["audio"], g["trechos"])] if len(p) >= C.FS // 5]
                     for c in CONJUNTOS}
     externos = ler_ruidos_externos()
-    bancos_ruido["treino"] += externos
+    da_casa = A.RuidosDaCasa(externos, args.semente)
 
     print("4/6 criando exemplos da classe 'desconhecido' em cada conjunto")
     for conj in CONJUNTOS:
@@ -164,7 +168,8 @@ def main():
         por_classe = Counter(g["rotulo"] for g in comandos)
         reais = sum(1 for g in gravacoes if g["conjunto"] == conj and g["rotulo"] == C.CLASSE_DESCONHECIDO)
         faltam = max(round(np.mean(list(por_classe.values()))) - reais, 0)
-        novos = desconhecidos_sinteticos(comandos, bancos_ruido[conj], faltam, rng)
+        novos = desconhecidos_sinteticos(comandos, bancos_ruido[conj], faltam, rng,
+                                         da_casa if conj == "treino" else None)
         for g in novos:
             g["conjunto"] = conj
             g["trechos"] = S.trechos_de_fala(g["audio"], vad)
@@ -181,7 +186,7 @@ def main():
         base = [g for g in treino if g["rotulo"] == rotulo]
         for i in range(alvo - len(base)):
             b = base[i % len(base)]
-            aumentados.append({"recorte": A.aumentar(b["recorte"], rng, bancos_ruido["treino"]),
+            aumentados.append({"recorte": A.aumentar(b["recorte"], rng, bancos_ruido["treino"], da_casa),
                                "rotulo": rotulo, "origem": "aumento:" + b["origem"]})
 
     print("6/6 calculando os MFCC e gravando os CSVs em", C.PASTA_DADOS)
