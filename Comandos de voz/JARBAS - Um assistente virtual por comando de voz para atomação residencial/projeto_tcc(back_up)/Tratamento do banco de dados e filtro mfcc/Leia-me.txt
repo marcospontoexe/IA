@@ -1,4 +1,9 @@
 O código "segmentador.py" segmenta o audio original.
-o código "mfcc.py" usa o audio segmentado para alimentar
+O código "mfcc.py" usa o audio segmentado para alimentar
 o filtro mfcc e gerar os arquivos "treino.csv" e "teste.csv"
-com os valores de entrada e saida da RNA, afim de trinar a RNA.
+com os valores de entrada e saida da RNA, a fim de treinar a RNA.
+Os dois arquivos são gravados nesta pasta e copiados para a pasta "rna_treino".
+
+Os parâmetros são os do TCC (anexos B e C do PDF). Para rodar:
+    pip install numpy scipy matplotlib python_speech_features==0.6
+    python mfcc.py

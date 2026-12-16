@@ -1,22 +1,26 @@
-import numpy as np
+'''
+Grava os áudios do banco de dados, com os parâmetros do TCC (anexo A do PDF).
+Precisa de Linux, por causa do arecord. Os arquivos são salvos na pasta atual.
+'''
 import os
 
 speaker = input("Digite o nome do voluntário: ")
-comandos = ["JARBAS", "LIGUE", "DESLIGUE", "MÚSICA", "SALA",
+comandos = ["JARBAS", "LIGUE", "DESLIGUE", "MUSICA", "SALA",
             "QUARTO", "COZINHA", "AR-CONDICIONADO", "TV", "CAFE"]
 repeticoes = 3
 
 for i in range(0, len(comandos)):
-    for rodada in range(0, repeticoes):  # grava os comandos têrs vezes
+    for rodada in range(0, repeticoes):  # grava os comandos três vezes
         print(f"\nDIGA {comandos[i]}...\n")
         os.system(
-            f"arecord -D hw:0,1 -f dat -d 2 -c 2 -r 16000 {speaker}-{comandos[i]}-{rodada}.wav")
+            f"arecord -D hw:audiocodec,0 -f dat -d 2 -c 1 -r 16000 {speaker}-{i}-{rodada}.wav")
 
 '''
--D hw:0,1: Define o dispositivo de áudio de entrada a ser usado. No caso, hw:0,1 refere-se ao dispositivo de áudio específico na posição 0, subdispositivo 1.
--f dat: Especifica o formato de áudio para a gravação. Neste caso, dat indica que os dados de áudio serão gravados em formato de dados crus.
--d 2: Define a duração da gravação em segundos. Neste exemplo, a gravação terá uma duração de 2 segundos.
--c 2: Especifica o número de canais de áudio. Aqui, 2 indica que a gravação será estéreo, ou seja, terá dois canais.
--r 16000: Define a taxa de amostragem de áudio em Hz. Neste caso, a taxa de amostragem é de 16.000 Hz.
-{speaker}-{comandos[i]}-{rodada}.wav: Nome do arquivo de saída onde o áudio gravado será salvo. 
+-D hw:audiocodec,0: dispositivo de entrada. "audiocodec" é a placa de som da Orange Pi Lite, que tem o microfone
+                    embutido. Em outro computador, use o comando "arecord -l" para descobrir o card e o device.
+-f dat: formato de 16 bits (o "dat" também define 48 kHz e 2 canais, mas as opções -c e -r trocam esses valores).
+-d 2: duração da gravação, em segundos.
+-c 1: número de canais. 1 é mono.
+-r 16000: taxa de amostragem, em Hz.
+{speaker}-{i}-{rodada}.wav: nome do arquivo, com o voluntário, o número do comando (0 a 9) e a repetição (0 a 2).
 '''

@@ -1,475 +1,80 @@
-import matplotlib.pyplot as plt
+'''
+Extrai as componentes cepstrais (MFCC) do banco de áudios e gera os arquivos treino.csv e teste.csv,
+com os parâmetros do TCC (anexo C do PDF).
+
+Uso: python mfcc.py
+Os dois arquivos são gravados nesta pasta e copiados para a pasta rna_treino, onde o treino.py os lê.
+'''
+import csv
+import os
+import shutil
+
 import numpy as np
 import scipy.io.wavfile as wav
-import sys
-import os
 # (pip install python_speech_features==0.6)
 from python_speech_features import mfcc
-from python_speech_features import delta
-from python_speech_features import logfbank
-from segmentador import segmentarAudio 
-import csv  # para gerar csv
 
-linhas = [] # lista para armazenar os valores finais de cada comando
-tabela = []  # lista para armazenar os valores de todos os comandos
+from segmentador import segmentarAudio
 
-quantidadeComandos = 10 # determina a quantidade de comandos, para este projeto existem 10 comandos
-inicioTreino = 1        # valor inicial dos comandos usados para treinamento da rna
-finalTreino = 2         # valor final dos comandos usados para treinamento da rna
-inicioTeste = 3         # valor inicial dos comandos usados para validação da rna
-finalTeste = 4          # valor final dos comandos usados para validação da rna
+comandos = ['10-Jarbas', '11-Ligue', '12-Desligue', '13-Música', '14-Sala',
+            '15-Quarto', '16-Cozinha', '17-Ar-Condicionado', '18-TV', '19-Café']
 
-diretorio_atual = os.path.dirname(os.path.realpath(__file__))  # Diretório do script atual
-diretorio_pai = os.path.dirname(diretorio_atual)  # Diretório pai do diretório atual
-diretorio_avo = os.path.dirname(diretorio_pai)  # pasta do JARBAS, onde fica o dataset
-pasta = os.path.join(diretorio_avo, "dataset")  # banco de áudios, com uma pasta por comando
+# Números dos arquivos de cada pasta usados em cada conjunto. Na figura 26 do TCC, cada comando tem
+# 108 áudios de treino e 10 de teste, sem o aumento de dados feito com o Sox.
+faixaTreino = range(1, 109)    # 1.wav a 108.wav
+faixaTeste = range(109, 119)   # 109.wav a 118.wav
+# A pasta do comando "Jarbas" só tem 60 áudios hoje. Os arquivos 49 e 50 ficam de fora porque cada
+# voluntário gravou três vezes seguidas, e o 49, o 50 e o 51 são da mesma pessoa.
+faixaTreinoJarbas = range(1, 49)
+faixaTesteJarbas = range(51, 61)
+defeituosos = ['18-TV/76.wav']  # arquivo truncado: só tem 4074 das 32000 amostras
 
-# pasta = '../../dataset'
+estalo = 50                    # a gravação feita pela orange pi causa um estalo no começo do áudio
+chunks = 10                    # quantidade de quadros em que o áudio segmentado é dividido
+quantidadeCoeficienteMFCC = 13  # componentes cepstrais de cada quadro
 
-# processamento e geração das componentes cepstrais para o dataset de treinamento da rna
-for comando in range(quantidadeComandos):
-    if (comando == 0):
-        comando_aux = f'{pasta}/10-Jarbas'
-    if (comando == 1):
-        comando_aux = f"{pasta}/11-Ligue"
-    if (comando == 2):
-        comando_aux = f"{pasta}/12-Desligue"
-    if (comando == 3):
-        comando_aux = f"{pasta}/13-Música"
-    if (comando == 4):
-        comando_aux = f"{pasta}/14-Sala"
-    if (comando == 5):
-        comando_aux = f"{pasta}/15-Quarto"
-    if (comando == 6):
-        comando_aux = f"{pasta}/16-Cozinha"
-    if (comando == 7):
-        comando_aux = f"{pasta}/17-Ar-Condicionado"
-    if (comando == 8):
-        comando_aux = f"{pasta}/18-TV"
-    if (comando == 9):
-        comando_aux = f"{pasta}/19-Café"
-    
-    # número de amostras de áudio contida em cada pasta de comando (Ligue, Desligue, Jarbas...)
-    for speaker in range(inicioTreino, finalTreino):
-        audio = f'{comando_aux}/{speaker}.wav'
-        [fs, xi] = wav.read(audio)
-
-        # Muitos microprocessadores causam um estalo no início da gravação, atingindo a máxima amplitude
-        estalo = 100
-        xi[0:estalo] = 0  # zera as primeiras 100 amostras do audio
-
-        # normalização do amplitude de 16 bits. Isso deixa a amplitude maxima entre um intervalo de 1 e -1
-        xi = xi / 32768.0
-
-        x = []
-        x = np.append(xi[0], xi[1:] - 0.97 * xi[:-1])  # filtro de pre-enfase
-
-        z = segmentarAudio(x) # recebe o audio segmentado
-        
-        # tratamento do sinal pos segmentacao        
-        z_norm = z / np.max(np.abs(z)) # normalizacao de amostra do áudio segmentado, entre -1 e 1
-        zMax = np.max(np.abs(z_norm))
-        #print(f"zMax: {zMax}")
-        # print(f"z_norm len: {len(z_norm)}")
-        # print(f"z_norm tipo: {type(z_norm)}")
-
-        # -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-        # extracao de caracteristicas cepstrais de cada audio
-        '''aqui o sinal passa pela função mfcc. O sinal é dividido em chunks, 10 pedacos do mesmo tamanho.
-		cada pedaço  é filtrado por 13 filtros da escala MEL, extraindo caracteristicas desse audio, que estão
-		relacionadas com o espectro de frequência. Resultando em 130 amostras de um sinal de áudio que 
-		continha 32000 amostras.'''
-
-        chunks = 10
-        tempo_total = (float)(len(z_norm))/fs
-        quantidadeCoeficienteMFCC = 13 # cada coeficiente possui a energia de uma faixa de frequencia
-
-        # mfcc_feat = mfcc(z_norm,fs,winlen=tempo_total/chunks,winstep=tempo_total/#chunks,numcep=13,nfilt=40,nfft=16384,lowfreq=50,preemph=0,appendEnergy=True)
-        mfcc_feat = mfcc(z_norm, fs, winlen=tempo_total/chunks, winstep=tempo_total/chunks, numcep=quantidadeCoeficienteMFCC,
-                         nfilt=26, nfft=16384, lowfreq=50, preemph=0, appendEnergy=True, winfunc=np.hamming)
-        # mfccMax = np.max(np.abs(mfcc_feat))
-        # print(f"mfcc_feat max: {mfccMax}")
-        # print(f"mfcc_feat : {mfcc_feat}")
-        # print(f"mfcc_feat len: {len(mfcc_feat)}")
-        #print(f"mfcc_feat tipo: {type(mfcc_feat)}")
-
-        # normaliza os valores cepstrais entre 1 e -1
-        mfcc_norm = mfcc_feat / np.max(np.abs(mfcc_feat))
-        # mfccMax_norm = np.max(np.abs(mfcc_norm))
-        # print(f"mfcc_norm : {mfcc_norm}")
-        # print(f"mfcc_norm maior: {mfccMax_norm}")
-        # print(f"mfcc_norm len: {len(mfcc_norm)}")
-        # print(f"mfcc_norm tipo: {type(mfcc_norm)}")
-
-        # transformando a matriz de 13x10 amostras, em um vetor de uma dimensão apenas, com 130 amostras.
-        for i in range(0, chunks):
-            for j in range(0, quantidadeCoeficienteMFCC):                                               
-                #sys.stdout.write(str(mfcc_norm[i][j]))
-                #sys.stdout.write(';')
-                linhas.append(mfcc_norm[i][j]) 
-
-        if (comando == 0):
-            #sys.stdout.write('1;0;0;0;0;0;0;0;0;0;')             
-            linhas.append(1)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-        if (comando == 1):
-            #sys.stdout.write('0;1;0;0;0;0;0;0;0;0;')
-            linhas.append(0)
-            linhas.append(1)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-        if (comando == 2):
-            #sys.stdout.write('0;0;1;0;0;0;0;0;0;0;')
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(1)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-        if (comando == 3):
-            #sys.stdout.write('0;0;0;1;0;0;0;0;0;0;')
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(1)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-        if (comando == 4):
-            #sys.stdout.write('0;0;0;0;1;0;0;0;0;0;')
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(1)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-        if (comando == 5):
-            #sys.stdout.write('0;0;0;0;0;1;0;0;0;0;')
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(1)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-        if (comando == 6):
-            #sys.stdout.write('0;0;0;0;0;0;1;0;0;0;')
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(1)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-        if (comando == 7):
-            #sys.stdout.write('0;0;0;0;0;0;0;1;0;0;')
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(1)
-            linhas.append(0)
-            linhas.append(0)
-        if (comando == 8):
-            #sys.stdout.write('0;0;0;0;0;0;0;0;1;0;')
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(1)
-            linhas.append(0)
-        if (comando == 9):
-            #sys.stdout.write('0;0;0;0;0;0;0;0;0;1;')
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(1)
-
-        #print('')  # escreve as pŕoximas saidas na linha seguinte
-        #linhas.append('')
-        tabela.append(linhas[:])        
-        linhas.clear()
-        #print("tebela")
-        #print(tabela[0])
-    
-# Escrevendo os dados para o arquivo CSV de treino da RNA
-arquivo = f"{diretorio_atual}/treinocsvteste.csv"
-with open(arquivo, 'w', newline='') as csvfile:
-    writer = csv.writer(csvfile, delimiter=';')
-    writer.writerows(tabela)
-    print("treinocsvteste gravado")
-    tabela.clear()
-
-'''O comando "comm > nome_do_arquivo.csv" deverá ser usado no terminal,
-afim de gravar as saidas da função "sys.stdout.write()" em um arqui .csv
-exemplo: python3 mfcc.py comm > terino.csv
-'''
+diretorio_atual = os.path.dirname(os.path.realpath(__file__))  # pasta deste script
+diretorio_pai = os.path.dirname(diretorio_atual)               # projeto_tcc(back_up)
+pasta = os.path.join(os.path.dirname(diretorio_pai), "dataset")  # banco de áudios, com uma pasta por comando
 
 
+def extrairComponentes(audio):
+    """Lê um arquivo .wav e devolve as 130 componentes cepstrais (10 quadros x 13 coeficientes)."""
+    [fs, xi] = wav.read(audio)
+    xi = xi / 32768.0   # normalização do áudio de 16 bits: a amplitude fica entre -1 e 1
+    xi[0:estalo] = 0    # zera as primeiras 50 amostras do áudio
+    x = np.append(xi[0], xi[1:] - 0.97 * xi[:-1])  # filtro de pré-ênfase
 
-# processamento e geração das componentes cepstrais para o dataset de validação da rna
-for comando in range(quantidadeComandos):
-    if (comando == 0):
-        comando_aux = f'{pasta}/10-Jarbas'
-    if (comando == 1):
-        comando_aux = f"{pasta}/11-Ligue"
-    if (comando == 2):
-        comando_aux = f"{pasta}/12-Desligue"
-    if (comando == 3):
-        comando_aux = f"{pasta}/13-Música"
-    if (comando == 4):
-        comando_aux = f"{pasta}/14-Sala"
-    if (comando == 5):
-        comando_aux = f"{pasta}/15-Quarto"
-    if (comando == 6):
-        comando_aux = f"{pasta}/16-Cozinha"
-    if (comando == 7):
-        comando_aux = f"{pasta}/17-Ar-Condicionado"
-    if (comando == 8):
-        comando_aux = f"{pasta}/18-TV"
-    if (comando == 9):
-        comando_aux = f"{pasta}/19-Café"
-    
-    # número de amostras de áudio contida em cada pasta de comando (Ligue, Desligue, Jarbas...)
-    for speaker in range(inicioTeste, finalTeste):
-        audio = f'{comando_aux}/{speaker}.wav'
-        [fs, xi] = wav.read(audio)
+    z = segmentarAudio(x)                  # só a região falada
+    z_norm = z / float(np.max(np.abs(z)))  # normalização do áudio segmentado, entre -1 e 1
 
-        # Muitos microprocessadores causam um estalo no início da gravação, atingindo a máxima amplitude
-        estalo = 100
-        xi[0:estalo] = 0  # zera as primeiras 100 amostras do audio
+    tempo_total = float(len(z_norm)) / fs
+    mfcc_feat = mfcc(z_norm, fs, winlen=tempo_total/chunks, winstep=tempo_total/chunks,
+                     numcep=quantidadeCoeficienteMFCC, nfilt=26, nfft=16384, lowfreq=50, preemph=0,
+                     appendEnergy=True, winfunc=np.hamming)
+    # As componentes não são normalizadas aqui. Isso é feito no treino.py, com o valor máximo do arquivo inteiro.
+    return mfcc_feat[:chunks].reshape(-1)  # matriz de 10x13 em um vetor de 130 valores
 
-        # normalização do amplitude de 16 bits. Isso deixa a amplitude maxima entre um intervalo de 1 e -1
-        xi = xi / 32768.0
 
-        x = []
-        x = np.append(xi[0], xi[1:] - 0.97 * xi[:-1])  # filtro de pre-enfase
+def gerarCsv(arquivo, faixa, faixaJarbas):
+    """Grava uma linha por áudio: as 130 componentes e, em seguida, 10 colunas com o comando certo em 1."""
+    caminho = os.path.join(diretorio_atual, arquivo)
+    quantidade = 0
+    with open(caminho, 'w', newline='') as csvfile:
+        writer = csv.writer(csvfile, delimiter=';')
+        for indice, comando in enumerate(comandos):
+            rotulo = [0] * len(comandos)
+            rotulo[indice] = 1
+            for numero in (faixaJarbas if comando == '10-Jarbas' else faixa):
+                if f'{comando}/{numero}.wav' in defeituosos:
+                    continue
+                componentes = extrairComponentes(os.path.join(pasta, comando, f'{numero}.wav'))
+                writer.writerow(list(componentes) + rotulo)
+                quantidade += 1
+    shutil.copy(caminho, os.path.join(diretorio_pai, "rna_treino", arquivo))
+    print(f"{arquivo} gravado com {quantidade} áudios")
 
-        z = segmentarAudio(x) # recebe o audio segmentado
-        
-        # tratamento do sinal pos segmentacao        
-        z_norm = z / np.max(np.abs(z)) # normalizacao de amostra do áudio segmentado, entre -1 e 1
-        zMax = np.max(np.abs(z_norm))
-        #print(f"zMax: {zMax}")
-        # print(f"z_norm len: {len(z_norm)}")
-        # print(f"z_norm tipo: {type(z_norm)}")
 
-        # -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-        # extracao de caracteristicas cepstrais de cada audio
-        '''aqui o sinal passa pela função mfcc. O sinal é dividido em chunks, 10 pedacos do mesmo tamanho.
-		cada pedaço  é filtrado por 13 filtros da escala MEL, extraindo caracteristicas desse audio, que estão
-		relacionadas com o espectro de frequência. Resultando em 130 amostras de um sinal de áudio que 
-		continha 32000 amostras.'''
-
-        chunks = 10
-        tempo_total = (float)(len(z_norm))/fs
-        quantidadeCoeficienteMFCC = 13 # cada coeficiente possui a energia de uma faixa de frequencia
-
-        # mfcc_feat = mfcc(z_norm,fs,winlen=tempo_total/chunks,winstep=tempo_total/#chunks,numcep=13,nfilt=40,nfft=16384,lowfreq=50,preemph=0,appendEnergy=True)
-        mfcc_feat = mfcc(z_norm, fs, winlen=tempo_total/chunks, winstep=tempo_total/chunks, numcep=quantidadeCoeficienteMFCC,
-                         nfilt=26, nfft=16384, lowfreq=50, preemph=0, appendEnergy=True, winfunc=np.hamming)
-        # mfccMax = np.max(np.abs(mfcc_feat))
-        # print(f"mfcc_feat max: {mfccMax}")
-        # print(f"mfcc_feat : {mfcc_feat}")
-        # print(f"mfcc_feat len: {len(mfcc_feat)}")
-        #print(f"mfcc_feat tipo: {type(mfcc_feat)}")
-
-        # normaliza os valores cepstrais entre 1 e -1
-        mfcc_norm = mfcc_feat / np.max(np.abs(mfcc_feat))
-        # mfccMax_norm = np.max(np.abs(mfcc_norm))
-        # print(f"mfcc_norm : {mfcc_norm}")
-        # print(f"mfcc_norm maior: {mfccMax_norm}")
-        # print(f"mfcc_norm len: {len(mfcc_norm)}")
-        # print(f"mfcc_norm tipo: {type(mfcc_norm)}")
-
-        # transformando a matriz de 13x10 amostras, em um vetor de uma dimensão apenas, com 130 amostras.
-        for i in range(0, chunks):
-            for j in range(0, quantidadeCoeficienteMFCC):
-                #sys.stdout.write(str(mfcc_norm[i][j]))
-                #sys.stdout.write(';')
-                linhas.append(mfcc_norm[i][j])         
-                
-        if (comando == 0):
-            #sys.stdout.write('1;0;0;0;0;0;0;0;0;0;')             
-            linhas.append(1)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-        if (comando == 1):
-            #sys.stdout.write('0;1;0;0;0;0;0;0;0;0;')
-            linhas.append(0)
-            linhas.append(1)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-        if (comando == 2):
-            #sys.stdout.write('0;0;1;0;0;0;0;0;0;0;')
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(1)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-        if (comando == 3):
-            #sys.stdout.write('0;0;0;1;0;0;0;0;0;0;')
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(1)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-        if (comando == 4):
-            #sys.stdout.write('0;0;0;0;1;0;0;0;0;0;')
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(1)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-        if (comando == 5):
-            #sys.stdout.write('0;0;0;0;0;1;0;0;0;0;')
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(1)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-        if (comando == 6):
-            #sys.stdout.write('0;0;0;0;0;0;1;0;0;0;')
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(1)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-        if (comando == 7):
-            #sys.stdout.write('0;0;0;0;0;0;0;1;0;0;')
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(1)
-            linhas.append(0)
-            linhas.append(0)
-        if (comando == 8):
-            #sys.stdout.write('0;0;0;0;0;0;0;0;1;0;')
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(1)
-            linhas.append(0)
-        if (comando == 9):
-            #sys.stdout.write('0;0;0;0;0;0;0;0;0;1;')
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(0)
-            linhas.append(1)
-
-        #print('')  # escreve as pŕoximas saidas na linha seguinte
-        #linhas.append('')
-        tabela.append(linhas[:])
-        linhas.clear()
-        #print("tebela")
-        #print(tabela[0])
-    
-# Escrevendo os dados para o arquivo CSV de Validação da RNA
-arquivo = f"{diretorio_atual}/testecsvteste.csv"
-with open(arquivo, 'w', newline='') as csvfile:
-    writer = csv.writer(csvfile, delimiter=';')
-    writer.writerows(tabela)
-    print("testecsvteste gravado")
-    tabela.clear()
-
-'''O comando "comm > nome_do_arquivo.csv" deverá ser usado no terminal,
-afim de gravar as saidas da função "sys.stdout.write()" em um arqui .csv
-exemplo: python3 mfcc.py comm > terino.csv
-'''
+if __name__ == "__main__":
+    gerarCsv("treino.csv", faixaTreino, faixaTreinoJarbas)
+    gerarCsv("teste.csv", faixaTeste, faixaTesteJarbas)

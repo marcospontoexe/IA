@@ -1,106 +1,83 @@
+'''
+Treina a rede neural do JARBAS com os parâmetros do TCC (anexo D e seção 4.3 do PDF) e grava o model.xml.
 
-from pybrain.tools.shortcuts import buildNetwork  
+Uso: python treino.py
+Lê o treino.csv e o teste.csv desta pasta, gerados pelo mfcc.py.
+'''
+import os
+import random
+import sys
+
+diretorio_atual = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.dirname(diretorio_atual))
+import compat_pybrain  # precisa vir antes do pybrain
+
+from pybrain.tools.shortcuts import buildNetwork
 from pybrain.datasets import SupervisedDataSet
 from pybrain.supervised.trainers import BackpropTrainer
-from pybrain.structure.modules import SoftmaxLayer, LSTMLayer
-from pybrain.structure.modules import SigmoidLayer
-from pybrain.structure.modules import TanhLayer
-from pybrain.structure.modules import BiasUnit
-from pybrain.tools.customxml import NetworkWriter	#necessário pybrain v0.3.3 (pip install https://github.com/pybrain/pybrain/archive/0.3.3.zip)
-
-#import pybrain3
+from pybrain.structure.modules import SoftmaxLayer
+from pybrain.tools.customxml import NetworkWriter  # pybrain v0.3.3 (pip install https://github.com/pybrain/pybrain/archive/0.3.3.zip)
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-seed = 176
-np.random.seed(0) 
-np.random.permutation(seed)
-#np.random.seed(seed)
+seed = 143
+np.random.seed(seed)  # sorteio dos pesos iniciais
+random.seed(seed)     # ordem dos áudios em cada época (o PyBrain usa o random do Python)
 
-nInputs = 130
-hidden_layers = 36
-nOutputs = 10
-#importacao dos dados para aprendizado
-df = pd.read_csv('treino.csv', header=None, sep=';')
-X_train = df.iloc[:, 0:nInputs].values
-y_train = df.iloc[:, nInputs:(nInputs+nOutputs)].values
+nInputs = 130         # camada de entrada: 10 quadros x 13 componentes cepstrais
+hidden_layers = 36    # camada oculta: raiz quadrada de (130 x 10)
+nOutputs = 10         # camada de saída: um neurônio por comando
+taxa = 0.005          # taxa de aprendizagem da figura 26, a do acerto de 93% (no anexo D ela é 0,008)
+momentum = 0.06
+epocas = 180          # o laço vai de 1 a 179, como no anexo D
 
-#normalizacao do csv de treino
-#X_train_norm = X_train/np.max(np.abs(X_train))
-#pd.set_option('display.max_columns', None)
-#print(X_train_norm)
 
-# Construcao da rede neural
-#rede = buildNetwork(nInputs, hidden_layers, nOutputs, bias=True, hiddenclass=TanhLayer ou LSTMLayer, outclass=SoftmaxLayer)
+def lerCsv(arquivo):
+    """Devolve as entradas, normalizadas entre -1 e 1 pelo maior valor do arquivo, e as saídas esperadas."""
+    df = pd.read_csv(os.path.join(diretorio_atual, arquivo), header=None, sep=';')
+    X = df.iloc[:, 0:nInputs].values
+    y = df.iloc[:, nInputs:(nInputs+nOutputs)].values
+    return X / float(np.max(np.abs(X))), y
+
+
+def matrizConfusao(rede, X, y):
+    """Linhas: comando dito. Colunas: comando entendido pela rede."""
+    matriz = np.zeros((nOutputs, nOutputs), dtype=int)
+    for i in range(len(X)):
+        matriz[np.argmax(y[i])][np.argmax(rede.activate(X[i]))] += 1
+    return matriz
+
+
+# importação dos dados CSV
+X_train, y_train = lerCsv('treino.csv')
+X_teste, y_teste = lerCsv('teste.csv')
+
+# construção da rede neural: camada oculta sigmoide (padrão do PyBrain) e saída softmax
 rede = buildNetwork(nInputs, hidden_layers, nOutputs, bias=True, outclass=SoftmaxLayer)
 base = SupervisedDataSet(nInputs, nOutputs)
-
-# insere os dados na rede neuraloftmax
 for i in range(len(X_train)):
-	base.addSample(X_train[i],y_train[i])
+    base.addSample(X_train[i], y_train[i])
 
-# treinamento da rede neural pelo metodo back propagation
-treinamento = BackpropTrainer(rede, dataset = base, learningrate = 0.06, momentum = 0.005, batchlearning=False)
-#treinamento.trainUntilConvergence(maxEpochs=250, verbose=None, continueEpochs=30, validationProportion=0.25)
-epocas = 30
-
-learning_rate = np.zeros(epocas)
+# treinamento da rede neural pelo método backpropagation
+treinamento = BackpropTrainer(rede, dataset=base, learningrate=taxa, momentum=momentum, batchlearning=False)
+curva = []
 for i in range(1, epocas):
     erro = treinamento.train()
-    learning_rate[i-1] = erro
-   #if i % 50 == 0:
-    print("Erro "+str(i)+": %s" % erro)
-      
-# imprime a matriz confusao de treinamento
-print('matriz confusao de treino: ')
-matrizConfusao = np.zeros((10,10))
-for i in range(len(X_train)):
-	y_certo = np.argmax(y_train[i])
-	y_predito = np.argmax(rede.activate(X_train[i]))
-	#print(y_certo)
-	#print(y_predito)
-	#print('---')
-	matrizConfusao[y_certo][y_predito] += 1
-print(matrizConfusao)
+    curva.append(erro)
+    print("Erro " + str(i) + ": %s" % erro)
 
-# importacao dos dados CSV para o aprendizado
-df2 = pd.read_csv('teste.csv', header=None, sep=';')
-X_train2 = df2.iloc[:, 0:nInputs].values
-y_train2 = df2.iloc[:, nInputs:(nInputs+nOutputs)].values
+# gera o arquivo XML com os pesos; o jarbas.py usa uma cópia dele, na pasta Jarbas
+NetworkWriter.writeToFile(rede, os.path.join(diretorio_atual, 'model.xml'))
 
-#normalizacao do csv de teste
-#X_teste_norm = X_train2/np.max(np.abs(X_train2))
+for nome, X, y in (('treino', X_train, y_train), ('teste', X_teste, y_teste)):
+    matriz = matrizConfusao(rede, X, y)
+    print(f'matriz confusao de {nome}:')
+    print(matriz)
+    print(f'acerto no {nome}: {matriz.trace()} de {matriz.sum()} ({100 * matriz.trace() / matriz.sum():.1f}%)')
 
-# imprime a matriz confusao de teste
-print('matriz confusao de teste :')
-matrizConfusao2 = np.zeros((10,10))
-y_certo2 = 0
-y_predito2 = 0
-for i in range(len(X_train2)):
-	y_certo2 = np.argmax(y_train2[i])
-	y_predito2 = np.argmax(rede.activate(X_train2[i]))
-	#print(y_certo)
-	#print(y_predito)
-	#print('---')
-	matrizConfusao2[y_certo2][y_predito2] += 1
-print(matrizConfusao2)
-
-#mostra a curva da taxa de aprendizagem
-plt.plot(learning_rate)
+# mostra a curva do erro em cada época
+plt.plot(range(1, epocas), curva)
+plt.xlabel('época')
+plt.ylabel('erro')
 plt.show()
-
-# gera um arquivo XML
-#class pybrain.tools.neuralnets.saveNetwork('teste.csv')
-NetworkWriter.writeToFile(rede, 'model.xml')
-#https://stackoverflow.com/questions/12050460/neural-network-training-with-pybrain-wont-converge
-
-'''
-for i in range(1, 60):
-    erro = treinamento.train()
-    if i % 50 == 0:
-        print("Erro: %s" % erro)
-0,01 taxa
-36 hidden
-'''
-

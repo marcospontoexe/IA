@@ -1,3 +1,13 @@
 O código "treino.py", usa os arquivos "treino.csv" e "teste.csv" para 
 treinar a RNA, criando um arquivo "model.xml" com os valores dos pesos 
-sinápticos, que é usado para no código "jarbas.py" 
+sinápticos, que é usado no código "jarbas.py" (copie o "model.xml" para a
+pasta "Jarbas").
+
+Os parâmetros são os do TCC (anexo D e seção 4.3 do PDF). Com os áudios atuais
+do banco, a rede acerta 61 dos 100 áudios de teste. O PDF relata 93%, medido com
+as gravações de 2018, e parte delas não está mais no banco.
+
+O PyBrain não funciona no Python atual. Testado com o Python 3.10:
+    pip install numpy==1.23.5 scipy==1.9.3 pandas==1.5.3 matplotlib==3.6.3
+    pip install https://github.com/pybrain/pybrain/archive/0.3.3.zip
+    python treino.py
