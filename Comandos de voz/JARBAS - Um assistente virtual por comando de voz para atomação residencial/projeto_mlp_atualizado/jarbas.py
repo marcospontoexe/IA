@@ -141,6 +141,7 @@ class Assistente:
 def criar_publicador(host, topico):
     try:
         import paho.mqtt.publish as publicar_mqtt
+        from paho.mqtt import MQTTException
     except ImportError:
         raise SystemExit("Para usar --mqtt instale o paho-mqtt: pip install paho-mqtt")
 
@@ -148,7 +149,7 @@ def criar_publicador(host, topico):
         try:
             publicar_mqtt.single(topico, mensagem, hostname=host)
             print(f"        (MQTT: '{mensagem}' publicado em {host}, tópico '{topico}')")
-        except OSError as erro:
+        except (OSError, MQTTException) as erro:      # broker desligado, endereço errado ou acesso negado
             print(f"        (MQTT falhou: {erro})")
     return publicar
 
