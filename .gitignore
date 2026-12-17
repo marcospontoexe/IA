@@ -1,3 +1,6 @@
 # Cache do Python: é gerado automaticamente e não deve ser versionado
 __pycache__/
 *.py[cod]
+
+# Anotações pessoais
+/Comandos de voz/rascunho.md
