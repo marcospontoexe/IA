@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste: o navegador responde igual ao Python?</title>
+<link rel="stylesheet" href="../estilo.css">
+<style>
+  .teste { width: min(60rem, 100% - 2.5rem); margin: 2rem auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: .2rem .8rem .2rem 0; text-align: left; border-bottom: 1px solid var(--linha); font-variant-numeric: tabular-nums; }
+  #resumo { font-size: 1.3rem; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="teste">
+  <h1>O navegador responde igual ao Python?</h1>
+  <p>Esta página passa cada gravação do conjunto de teste pelo mesmo caminho do microfone (detector de voz, recorte, MFCC e rede) e compara com a resposta do Python, gravada em <code>referencia.json</code> pelo <code>exportar_web.py</code>.</p>
+  <p id="resumo" role="status">Rodando…</p>
+  <p id="maior"></p>
+  <table><thead><tr><th>Gravação</th><th>Python</th><th>Navegador</th></tr></thead><tbody id="diferentes"></tbody></table>
+</div>
+<script type="module">
+import { carregar } from "../js/rede.js";
+import { Blocos, Escuta } from "../js/escuta.js";
+
+const $ = (id) => document.getElementById(id);
+const DATASET = "../../dataset/";
+const porcento = (x) => `${(100 * x).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+
+/** .wav mono de 16 bits -> amostras entre -1 e 1, com a mesma divisão do audio_io.py. */
+function lerWav(dados) {
+  const v = new DataView(dados);
+  for (let p = 12; p < v.byteLength - 8; p += 8 + v.getUint32(p + 4, true)) {
+    if (v.getUint32(p) === 0x64617461) {        // "data"
+      return Float32Array.from(new Int16Array(dados.slice(p + 8, p + 8 + v.getUint32(p + 4, true))), (x) => x / 32767);
+    }
+  }
+  throw new Error("arquivo .wav sem áudio");
+}
+
+async function ouvir(audio, motor) {
+  let resposta = { classe: null, confianca: 0 };
+  let terminou = false;
+  const escuta = new Escuta(motor.vad(), motor.info, {
+    aoComecar() {},
+    aoDesistir() {},
+    async aoOuvir({ recorte }) { if (!terminou) { resposta = await motor.classificar(recorte); terminou = true; } },
+  });
+  const silencio = Float32Array.from({ length: 24000 }, (_, i) => 10 * motor.ruido[i % motor.ruido.length]);
+  const blocos = new Blocos();
+  for (const pedaco of [audio, silencio]) {
+    for (const bloco of blocos.cortar(pedaco)) {
+      if (terminou) return resposta;
+      await escuta.alimentar(bloco);
+    }
+  }
+  return resposta;
+}
+
+async function testar() {
+  const [motor, referencia] = await Promise.all([carregar(), fetch("referencia.json").then((r) => r.json())]);
+  let iguais = 0, certas = 0, maior = 0;
+  for (const [i, r] of referencia.entries()) {
+    const arquivo = await fetch(DATASET + r.arquivo.split("/").map(encodeURIComponent).join("/"));
+    if (!arquivo.ok) throw new Error(`não achei ${r.arquivo}. Abra esta página a partir da pasta do projeto, onde fica a pasta dataset/.`);
+    const n = await ouvir(lerWav(await arquivo.arrayBuffer()), motor);
+    const diferenca = Math.abs(n.confianca - r.confianca);
+    maior = Math.max(maior, diferenca);
+    certas += n.classe === r.classe;
+    if (n.classe === r.python) iguais++;
+    else {
+      const linha = $("diferentes").insertRow();
+      linha.insertCell().textContent = r.arquivo;
+      linha.insertCell().textContent = `${r.python} (${porcento(r.confianca)})`;
+      linha.insertCell().textContent = `${n.classe} (${porcento(n.confianca)})`;
+    }
+    $("resumo").textContent = `${iguais} de ${i + 1} respostas iguais às do Python (faltam ${referencia.length - i - 1}).`;
+  }
+  $("resumo").textContent = `${iguais} de ${referencia.length} respostas iguais às do Python. O navegador acertou ${certas} (${porcento(certas / referencia.length)}).`;
+  $("maior").textContent = `Maior diferença de confiança: ${(100 * maior).toLocaleString("pt-BR", { maximumFractionDigits: 4 })} pontos percentuais.`;
+  document.body.dataset.pronto = "sim";
+}
+testar().catch((erro) => { $("resumo").textContent = `O teste parou: ${erro.message}`; document.body.dataset.pronto = "erro"; });
+</script>
+</body>
+</html>
