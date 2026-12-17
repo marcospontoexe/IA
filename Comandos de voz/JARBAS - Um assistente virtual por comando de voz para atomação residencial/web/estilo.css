@@ -219,7 +219,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .painel > p { max-width: 44rem; margin: 0 0 1rem; color: var(--creme-suave); }
 code { font: 600 .95em ui-monospace, Consolas, monospace; color: var(--creme); overflow-wrap: anywhere; }
 
-.figuras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 2.2rem; margin-top: 1rem; }
+.figuras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2.2rem; margin-top: 1rem; }
 .figuras[hidden] { display: none; }
 figure { margin: 0; }
 figcaption { margin-top: .6rem; font-size: .97rem; line-height: 1.4; color: var(--creme-suave); }
@@ -228,12 +228,19 @@ canvas { display: block; width: 100%; height: 168px; border-radius: 8px; backgro
 .escala { display: flex; align-items: center; gap: .5rem; margin: .4rem 0 0; font-size: .9rem; color: var(--creme-suave); }
 .escala i { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #338ced, #3a484c, #eb6263); }
 .dica { display: block; min-height: 1.4em; color: var(--creme); font-variant-numeric: tabular-nums; }
-.barras { list-style: none; margin: 0; padding: 0; font-size: .97rem; line-height: 1.32; }
-.barras li { display: grid; grid-template-columns: 8.2rem 1fr 2.8rem; align-items: center; gap: .6rem; color: var(--creme-suave); }
-.barras li > span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-.trilho i { display: block; height: 8px; min-width: 1px; border-radius: 0 4px 4px 0; background: var(--linha); }
-.barras .escolhida { color: var(--creme); font-weight: 700; }
-.escolhida .trilho i { background: var(--aceso); }
+.larga { grid-column: 1 / -1; }
+.larga .escala { max-width: 22rem; }
+.rede { display: block; overflow: visible; font: 500 15px "Baloo 2", system-ui, sans-serif; }
+.rede.estreito { font-size: 14px; }
+.rede text { fill: var(--creme-suave); }
+.rede .nome-camada, .rede .vencedora text { fill: var(--creme); font-weight: 700; }
+.rede .reticencias { font-size: 20px; font-weight: 700; }
+.corpo-neuronio { stroke: var(--noite-funda); stroke-width: 2; }
+.vencedora .corpo-neuronio { stroke: var(--creme); }
+.rede [data-id] { cursor: pointer; }
+.ligacoes line { transition: stroke-opacity .12s; }
+.com-foco .ligacoes line { stroke-opacity: .05; }
+.com-foco .ligacoes .em-foco { stroke-opacity: 1; }
 
 .colunas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 3rem; }
 label { display: block; margin-bottom: .7rem; font-weight: 600; }

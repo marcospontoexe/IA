@@ -24,21 +24,29 @@ export async function carregar() {
   const sessaoRede = await ort.InferenceSession.create(rede);
   const sessaoVad = await ort.InferenceSession.create(silero);
   const features = new Features(info.config_features, new Float32Array(ruido));
+  const nEntradas = features.quadros * info.config_features.n_mfcc;
+  const pesos = await sessaoRede.run({ mfcc: new ort.Tensor("float32", new Float32Array(nEntradas), [1, nEntradas]) },
+    ["pesos_oculta", "pesos_saida"]);           // os pesos não mudam: basta ler uma vez
 
   return {
     info,
     ruido: new Float32Array(ruido),
     vad: () => new DetectorDeVoz(sessaoVad, info.config_features.fs),
 
-    /** Recorte de áudio -> { classe, confianca, probabilidades, mfcc }. */
+    /** Recorte de áudio -> a palavra, a confiança e o que o painel "Como eu ouvi" mostra. */
     async classificar(recorte) {
       const mfcc = features.calcular(recorte);
-      const saida = await sessaoRede.run({ mfcc: new ort.Tensor("float32", mfcc, [1, mfcc.length]) });
+      const saida = await sessaoRede.run({ mfcc: new ort.Tensor("float32", mfcc, [1, mfcc.length]) },
+        ["probabilidades", "entrada", "oculta"]);
       const probabilidades = Array.from(saida.probabilidades.data);
       const i = probabilidades.indexOf(Math.max(...probabilidades));
       const confianca = probabilidades[i];
       const classe = confianca >= info.limiar ? info.classes[i] : "desconhecido";
-      return { classe, confianca, probabilidades, mfcc, quadros: features.quadros };
+      return {
+        classe, confianca, probabilidades, mfcc, quadros: features.quadros,
+        entrada: Array.from(saida.entrada.data), oculta: Array.from(saida.oculta.data),
+        pesosOculta: pesos.pesos_oculta.data, pesosSaida: pesos.pesos_saida.data,
+      };
     },
   };
 }

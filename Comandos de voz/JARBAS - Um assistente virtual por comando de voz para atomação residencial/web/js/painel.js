@@ -1,12 +1,12 @@
 // O painel "Como eu ouvi": o som captado, o MFCC que entrou na rede e a resposta dela.
-import { NOMES } from "./tela.js";
+import { desenharRede, tamanhos } from "./desenho.js";
 
 const $ = (id) => document.getElementById(id);
 const AZUL = [51, 140, 237], MEIO = [58, 72, 76], VERMELHO = [235, 98, 99];      // abaixo da média, média, acima
 const LIMITE = 9;                                // valor do MFCC em que a cor chega ao máximo
 let atual = null;
 
-/** dados: { audio, inicio, recorte, fs, passo, classes, classe, probabilidades, mfcc, quadros }. */
+/** dados: o que escuta.js captou e o que rede.js respondeu, mais { fs, passo, classes }. */
 export function guardar(dados) {
   atual = dados;
   if (!$("painel-ouvi").hidden) desenhar();
@@ -18,7 +18,8 @@ export function desenhar() {
   if (!atual) return;
   desenharOnda();
   desenharMfcc();
-  desenharBarras();
+  $("rede-tamanhos").textContent = tamanhos(atual);
+  desenharRede($("rede"), $("rede-dica"), atual);
 }
 
 function tela2d(canvas, largura, altura) {
@@ -64,22 +65,7 @@ function desenharMfcc() {
   ctx.putImageData(imagem, 0, 0);
 }
 
-function desenharBarras() {
-  const { classes, classe, probabilidades } = atual;
-  $("barras").replaceChildren(...classes.map((c, i) => {
-    const linha = document.createElement("li"), porcento = 100 * probabilidades[i];
-    linha.className = c === classe ? "escolhida" : "";
-    const nome = document.createElement("span"), trilho = document.createElement("span"),
-      barra = document.createElement("i"), valor = document.createElement("span");
-    nome.textContent = NOMES[c];
-    trilho.className = "trilho";
-    barra.style.width = `${porcento}%`;
-    trilho.append(barra);
-    valor.textContent = porcento > 0 && porcento < 1 ? "<1%" : `${Math.round(porcento)}%`;
-    linha.append(nome, trilho, valor);
-    return linha;
-  }));
-}
+addEventListener("resize", () => { if (atual && !$("painel-ouvi").hidden) desenhar(); });
 
 /** Passar o mouse (ou o dedo) no MFCC mostra o valor do ponto. */
 $("mfcc").addEventListener("pointermove", (e) => {

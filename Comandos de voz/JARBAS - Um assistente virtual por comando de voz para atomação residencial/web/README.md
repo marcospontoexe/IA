@@ -20,7 +20,7 @@ Esta pasta tem a página do JARBAS, o assistente de voz do meu TCC, para usar se
 3. Diga um aparelho ou cômodo: "TV", "café", "música", "sala", "quarto", "cozinha" ou "ar-condicionado".
 4. Espere um instante e diga "ligue" ou "desligue". O item acende ou apaga na casa, e o robô volta a dormir.
 
-A legenda embaixo do rosto mostra o que dá para dizer em cada momento, e a barra amarela, quanto tempo ele ainda espera (8 segundos, que recomeçam a cada palavra entendida). O botão **Como eu ouvi** mostra o som captado, o MFCC e a chance que a rede deu a cada palavra.
+A legenda embaixo do rosto mostra o que dá para dizer em cada momento, e a barra amarela, quanto tempo ele ainda espera (8 segundos, que recomeçam a cada palavra entendida). O botão **Como eu ouvi** mostra o som captado, o MFCC e um desenho da rede neural, com a chance que ela deu a cada palavra. A cor de cada ligação é o peso sináptico dela, e apontar para um neurônio mostra os valores.
 
 A voz é processada no próprio navegador. O áudio não é gravado nem enviado.
 
@@ -49,6 +49,7 @@ Leia da esquerda para a direita: cada palavra percorre esse caminho em cerca de 
 | `js/rede.js` | roda as duas redes (a que detecta voz e a que reconhece a palavra) com o ONNX Runtime |
 | `js/assistente.js` | a máquina de estados: dormindo, acordado, comando completo |
 | `js/tela.js`, `js/painel.js` | o que aparece na tela |
+| `js/desenho.js` | desenha a rede neural. São 181 mil ligações, então aparecem só as 14 entradas e os 16 neurônios ocultos que mais influenciaram a resposta |
 | `js/broker.js` | envia os comandos por MQTT |
 | `modelo/` | a rede treinada e os parâmetros dela, gerados pelo `exportar_web.py` |
 | `testes/` | compara o navegador com o Python |

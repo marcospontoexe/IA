@@ -182,10 +182,11 @@
         <p class="escala"><span>abaixo da média</span><i></i><span>acima</span></p>
         <figcaption>Cada coluna resume 25 milésimos de segundo em 13 números, do jeito que o ouvido separa graves e agudos. <span id="mfcc-dica" class="dica"></span></figcaption>
       </figure>
-      <figure>
+      <figure class="larga">
         <h3>3. A resposta da rede</h3>
-        <ul id="barras" class="barras"></ul>
-        <figcaption>A chance que a rede deu a cada palavra. A maior vence.</figcaption>
+        <div><svg id="rede" class="rede" role="img" width="100%"></svg></div>
+        <p class="escala"><span>peso negativo</span><i></i><span>peso positivo</span></p>
+        <figcaption>A chance que a rede deu a cada palavra. A maior vence. <span id="rede-tamanhos"></span> <span id="rede-dica" class="dica"></span></figcaption>
       </figure>
     </div>
   </div>
@@ -213,7 +214,7 @@
           <li>Assine o tópico <code id="mqtt-topico-copia"></code>.</li>
           <li>Aqui na página, clique em Conectar e dê um comando.</li>
         </ol>
-        <p class="miudo">Este broker é público e serve para testes: quem souber o seu tópico vê as mensagens. Para controlar aparelhos de verdade, use um broker seu, com senha.</p>
+        <p class="miudo">Este broker é público e serve para testes!</p>
       </div>
     </div>
   </div>
