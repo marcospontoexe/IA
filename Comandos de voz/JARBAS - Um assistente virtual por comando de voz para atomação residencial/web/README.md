@@ -1,16 +1,15 @@
 # JARBAS no navegador
 
-Esta pasta tem a página do JARBAS, o assistente de voz do meu TCC, para usar sem instalar nada: [marcospontoexe.github.io/IA/jarbas](https://marcospontoexe.github.io/IA/jarbas/). Um robô mordomo dorme até ouvir "Jarbas" e então liga e desliga os aparelhos de uma casa desenhada. Aqui você encontra como usar a página, como ela funciona, como abrir no seu computador e como publicar.
+Esta pasta tem a página do JARBAS, o assistente de voz do meu TCC, para usar sem instalar nada: [marcospontoexe.github.io/IA/jarbas](https://marcospontoexe.github.io/IA/jarbas/). Um robô mordomo dorme até ouvir "Jarbas" e então liga e desliga os aparelhos de uma casa desenhada. Aqui você encontra como usar a página, como ela funciona, como receber os comandos no celular e o quanto o JARBAS acerta. No fim, há instruções para quem quiser mudar a página ou publicar a própria versão.
 
 ## Índice
 
 - [Como usar](#como-usar)
 - [Como funciona](#como-funciona)
-- [Abrir no seu computador](#abrir-no-seu-computador)
 - [Receber os comandos no celular](#receber-os-comandos-no-celular)
-- [Publicar no GitHub Pages](#publicar-no-github-pages)
 - [O quanto ele acerta](#o-quanto-ele-acerta)
 - [Limitações](#limitações)
+- [Para quem for mexer no código](#para-quem-for-mexer-no-código)
 - [Licenças](#licenças)
 
 ## Como usar
@@ -18,7 +17,7 @@ Esta pasta tem a página do JARBAS, o assistente de voz do meu TCC, para usar se
 1. Abra a página e clique em **Ligar o microfone**. O navegador pede a sua permissão.
 2. Diga "Jarbas". O robô tira a touca de dormir e abre os olhos.
 3. Diga um aparelho ou cômodo: "TV", "café", "música", "sala", "quarto", "cozinha" ou "ar-condicionado".
-4. Espere um instante e diga "ligue" ou "desligue". O item acende ou apaga na casa, e o robô volta a dormir.
+4. Espere um instante e diga "ligue" ou "desligue". O item acende ou apaga na casa, e o robô volta a dormir. A ordem também pode ser a inversa: "ligue" e depois "TV".
 
 A legenda embaixo do rosto mostra o que dá para dizer em cada momento, e a barra amarela, quanto tempo ele ainda espera (8 segundos, que recomeçam a cada palavra entendida). O botão **Como eu ouvi** mostra o som captado, o MFCC e um desenho da rede neural, com a chance que ela deu a cada palavra. A cor de cada ligação é o peso sináptico dela, e apontar para um neurônio mostra os valores.
 
@@ -51,14 +50,46 @@ Leia da esquerda para a direita: cada palavra percorre esse caminho em cerca de 
 | `js/tela.js`, `js/painel.js` | o que aparece na tela |
 | `js/desenho.js` | desenha a rede neural. São 181 mil ligações, então aparecem só as 14 entradas e os 16 neurônios ocultos que mais influenciaram a resposta |
 | `js/broker.js` | envia os comandos por MQTT |
-| `modelo/` | a rede treinada e os parâmetros dela, gerados pelo `exportar_web.py` |
+| `modelo/` | as duas redes e os parâmetros delas, gravados pelo `exportar_web.py` |
+| `fontes/` | a fonte das letras |
 | `testes/` | compara o navegador com o Python |
 
 O navegador baixa o ONNX Runtime e, se você usar o broker, a biblioteca MQTT.js do endereço cdn.jsdelivr.net. Na primeira visita são cerca de 5 MB.
 
-## Abrir no seu computador
+## Receber os comandos no celular
 
-Você precisa do Python instalado e de internet. Abrir o `index.html` com dois cliques não funciona, porque o navegador bloqueia os módulos e a rede quando a página vem de um arquivo. Use um servidor local, a partir desta pasta:
+O botão **Enviar para um broker MQTT** publica cada comando como uma mensagem, por exemplo `tv_ligue`, a mesma do `jarbas.py`. O broker é um servidor que repassa mensagens para quem assina um tópico.
+
+1. Instale o aplicativo MyMQTT no celular ([Android](https://play.google.com/store/apps/details?id=at.tripwire.mqtt.client) ou [iPhone](https://apps.apple.com/us/app/mymqtt/id1634425878)).
+2. No aplicativo, conecte em `broker.hivemq.com`, porta `1883`, e assine o tópico que a página mostra.
+3. Na página, clique em **Conectar** e dê um comando.
+
+O broker que já vem preenchido é público e serve para testes: quem souber o tópico vê as mensagens e pode enviar outras. A página também aceita outro broker, com usuário e senha. O endereço precisa começar com `wss://` (WebSocket criptografado), porque o navegador bloqueia conexões sem criptografia numa página publicada. Por isso, um Mosquitto com a configuração padrão na rede de casa não serve.
+
+## O quanto ele acerta
+
+Com gravações que a rede nunca tinha ouvido, o JARBAS acerta **85,3 %** dos comandos pelo caminho do microfone.
+
+Fonte: `modelo/jarbas.json`, gravado pelo `exportar_web.py`. São as 189 gravações de comandos do conjunto de teste, passadas em blocos de 32 ms como se viessem do microfone; o valor é a média de 8 posições da palavra em relação aos blocos. Com o arquivo inteiro, e não ao vivo, a mesma rede acerta 88,4 % (167 de 189), segundo a saída do `treino.py`.
+
+O navegador responde igual ao Python nas 192 gravações reais do conjunto de teste (189 comandos e 3 de outras palavras), com diferença máxima de 0,0005 ponto percentual na confiança. Fonte: página `testes/`, no Chrome ([como abrir](#abrir-no-computador)).
+
+Falando no microfone, ele também funcionou bem no Chrome, no computador e no celular, e no Edge, no computador. Esse teste foi só de uso, sem medir o acerto.
+
+## Limitações
+
+- Depois de acordado, ele ainda confunde palavras que não são comandos com comandos.
+- Quase todas as gravações do treino vieram do microfone de uma Orange Pi. Com outros microfones, o acerto pode ser diferente.
+- Não testei no Firefox nem no Safari.
+- A página precisa ficar aberta para ouvir.
+
+## Para quem for mexer no código
+
+Para usar o JARBAS, basta o [endereço da página](https://marcospontoexe.github.io/IA/jarbas/). Esta parte serve para testar mudanças antes de publicar e para publicar uma cópia do projeto.
+
+### Abrir no computador
+
+É preciso ter o projeto baixado, o Python instalado e internet. Abrir o `index.html` com dois cliques não funciona, porque o navegador bloqueia os módulos e a rede quando a página vem de um arquivo. Rode um servidor local nesta pasta:
 
 ```bash
 python -m http.server 8000 --directory ..
@@ -70,46 +101,15 @@ python -m http.server 8000 --directory ..
 | `http://localhost:8000/web/?simular` | testar a tela sem microfone, com um botão para cada palavra |
 | `http://localhost:8000/web/testes/` | comparar o navegador com o Python |
 
-Para parar o servidor, tecle Ctrl+C.
-
-**Como verificar se deu certo:** em `testes/`, depois de uns 10 segundos, deve aparecer "192 de 192 respostas iguais às do Python".
+Depois de uns 10 segundos, a página `testes/` deve mostrar "192 de 192 respostas iguais às do Python". Para parar o servidor, tecle Ctrl+C.
 
 Depois de treinar a rede de novo, rode `python exportar_web.py` na pasta [projeto_mlp_atualizado](../projeto_mlp_atualizado/) (antes, uma vez, `pip install onnx onnxscript`). Ele atualiza as pastas `modelo/` e `testes/`.
 
-## Receber os comandos no celular
+### Publicar uma cópia
 
-O botão **Enviar para um broker MQTT** publica cada comando como uma mensagem, por exemplo `tv_ligue`, a mesma do `jarbas.py`. O broker é um servidor que repassa mensagens para quem assina um tópico.
+Cada envio para a branch `main` que mude algo nesta pasta publica a página sozinho, pelo arquivo `.github/workflows/publicar-jarbas.yml`, na raiz do repositório. Ficam de fora este README e a pasta `testes/`, que precisa dos áudios do projeto.
 
-1. Instale o aplicativo MyMQTT no celular ([Android](https://play.google.com/store/apps/details?id=at.tripwire.mqtt.client) ou [iPhone](https://apps.apple.com/us/app/mymqtt/id1634425878)).
-2. No aplicativo, conecte em `broker.hivemq.com`, porta `1883`, e assine o tópico que a página mostra.
-3. Na página, clique em **Conectar** e dê um comando.
-
-O broker que já vem preenchido é público: quem souber o tópico vê as mensagens e pode enviar outras. Use só para testes. Para controlar aparelhos de verdade, use um broker seu, com usuário e senha. O endereço precisa começar com `wss://` (WebSocket criptografado), porque o navegador bloqueia conexões sem criptografia numa página publicada. Por isso, um Mosquitto com a configuração padrão na rede de casa não serve.
-
-## Publicar no GitHub Pages
-
-O arquivo `.github/workflows/publicar-jarbas.yml`, na raiz do repositório, publica só esta pasta, a cada envio para a branch `main` que mude algo nela. É preciso liberar uma vez:
-
-1. No GitHub, abra o repositório e vá em **Settings > Pages**.
-2. Em **Source**, escolha **GitHub Actions**.
-3. Na aba **Actions**, abra "Publicar a página do JARBAS" e clique em **Run workflow**.
-
-Quando a execução ficar verde, a página está no ar.
-
-## O quanto ele acerta
-
-Com gravações que a rede nunca tinha ouvido, o JARBAS acerta **85,3 %** dos comandos pelo caminho do microfone.
-
-Fonte: `modelo/jarbas.json`, gravado pelo `exportar_web.py`. São as 189 gravações de comandos do conjunto de teste, passadas em blocos de 32 ms como se viessem do microfone; o valor é a média de 8 posições da palavra em relação aos blocos. Com o arquivo inteiro, e não ao vivo, a mesma rede acerta 88,4 % (167 de 189).
-
-O navegador responde igual ao Python nas 192 gravações reais do conjunto de teste (189 comandos e 3 de outras palavras), com diferença máxima de 0,0005 ponto percentual na confiança. Fonte: página `testes/`, no Chrome.
-
-## Limitações
-
-- Depois de acordado, ele ainda confunde palavras que não são comandos com comandos.
-- Quase todas as gravações do treino vieram do microfone de uma Orange Pi. Com outros microfones, o acerto pode ser diferente.
-- Testei no Chrome e no Edge do Windows, com gravações no lugar da voz. Não testei no Firefox, no Safari nem em celulares de verdade.
-- A página precisa ficar aberta para ouvir.
+Numa cópia do repositório, libere uma vez: em **Settings > Pages > Source**, escolha **GitHub Actions**; depois, na aba **Actions**, abra "Publicar a página do JARBAS" e clique em **Run workflow**.
 
 ## Licenças
 
