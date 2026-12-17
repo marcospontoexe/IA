@@ -1,0 +1,31 @@
+{
+  "classes": [
+    "jarbas",
+    "ligue",
+    "desligue",
+    "musica",
+    "sala",
+    "quarto",
+    "cozinha",
+    "ar-condicionado",
+    "tv",
+    "cafe",
+    "desconhecido"
+  ],
+  "limiar": 0.0,
+  "pre_gravacao": 0.3,
+  "config_features": {
+    "fs": 16000,
+    "n_amostras": 17600,
+    "janela": 400,
+    "passo": 160,
+    "nfft": 512,
+    "n_filtros": 26,
+    "n_mfcc": 13,
+    "freq_min": 50.0,
+    "freq_max": 8000.0,
+    "pre_enfase": 0.97,
+    "cmn": true
+  },
+  "acerto_ao_vivo": 0.8531746031746031
+}

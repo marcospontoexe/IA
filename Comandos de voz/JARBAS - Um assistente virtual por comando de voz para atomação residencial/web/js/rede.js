@@ -1,0 +1,93 @@
+// As duas redes neurais, rodando no navegador com o ONNX Runtime:
+// - silero_vad.onnx diz, a cada 32 ms, se há alguém falando;
+// - jarbas.onnx diz qual foi a palavra. Para trocar de rede, basta trocar esse arquivo.
+import { Features } from "./features.js";
+
+const ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
+let ort;
+
+async function baixar(nome, tipo) {
+  const resposta = await fetch(new URL(`../modelo/${nome}`, import.meta.url));
+  if (!resposta.ok) throw new Error(`não achei modelo/${nome}`);
+  return resposta[tipo]();
+}
+
+/** Baixa tudo e devolve { info, vad, classificar }. */
+export async function carregar() {
+  ort = await import(ORT + "ort.wasm.min.mjs");
+  ort.env.wasm.wasmPaths = ORT;
+  ort.env.wasm.numThreads = 1;                  // o GitHub Pages não permite mais de uma linha de execução
+  const [info, ruido, rede, silero] = await Promise.all([
+    baixar("jarbas.json", "json"), baixar("ruido_fixo.bin", "arrayBuffer"),
+    baixar("jarbas.onnx", "arrayBuffer"), baixar("silero_vad.onnx", "arrayBuffer"),
+  ]);
+  const sessaoRede = await ort.InferenceSession.create(rede);
+  const sessaoVad = await ort.InferenceSession.create(silero);
+  const features = new Features(info.config_features, new Float32Array(ruido));
+
+  return {
+    info,
+    ruido: new Float32Array(ruido),
+    vad: () => new DetectorDeVoz(sessaoVad, info.config_features.fs),
+
+    /** Recorte de áudio -> { classe, confianca, probabilidades, mfcc }. */
+    async classificar(recorte) {
+      const mfcc = features.calcular(recorte);
+      const saida = await sessaoRede.run({ mfcc: new ort.Tensor("float32", mfcc, [1, mfcc.length]) });
+      const probabilidades = Array.from(saida.probabilidades.data);
+      const i = probabilidades.indexOf(Math.max(...probabilidades));
+      const confianca = probabilidades[i];
+      const classe = confianca >= info.limiar ? info.classes[i] : "desconhecido";
+      return { classe, confianca, probabilidades, mfcc, quadros: features.quadros };
+    },
+  };
+}
+
+/** O VADIterator da biblioteca silero-vad, com os mesmos valores usados no jarbas.py. */
+class DetectorDeVoz {
+  constructor(sessao, fs) {
+    Object.assign(this, { sessao, fs });
+    this.estado = new ort.Tensor("float32", new Float32Array(256), [2, 1, 128]);
+    this.contexto = new Float32Array(64);       // o modelo recebe também o fim do bloco anterior
+    this.falando = false;
+    this.amostras = 0;
+    this.possivelFim = 0;
+    this.ultimoFim = 0;
+  }
+
+  /** Bloco de 512 amostras -> { inicio } quando a fala começa, { duracao } quando termina, ou {}. Em amostras. */
+  async ouvir(bloco) {
+    const entrada = new Float32Array(this.contexto.length + bloco.length);
+    entrada.set(this.contexto);
+    entrada.set(bloco, this.contexto.length);
+    const saida = await this.sessao.run({
+      input: new ort.Tensor("float32", entrada, [1, entrada.length]),
+      state: this.estado,
+      sr: new ort.Tensor("int64", BigInt64Array.of(BigInt(this.fs)), []),
+    });
+    this.estado = saida.stateN;
+    this.contexto = entrada.slice(-this.contexto.length);
+    const chance = saida.output.data[0];
+
+    const FALA = 0.5, SILENCIO = 0.35, MARGEM = 0.03 * this.fs, PAUSA = 0.1 * this.fs;
+    this.amostras += bloco.length;
+    if (chance >= FALA) {
+      this.possivelFim = 0;
+      if (!this.falando) {
+        this.falando = true;
+        this.comeco = this.amostras - bloco.length;
+        return { inicio: Math.max(this.ultimoFim, this.comeco - MARGEM) };
+      }
+    } else if (chance < SILENCIO && this.falando) {
+      this.possivelFim ||= this.amostras;
+      if (this.amostras - this.possivelFim >= PAUSA) {
+        const fim = this.possivelFim - bloco.length;
+        this.ultimoFim = fim + MARGEM;
+        this.possivelFim = 0;
+        this.falando = false;
+        return { duracao: fim - this.comeco };
+      }
+    }
+    return {};
+  }
+}

@@ -1,0 +1,46 @@
+# Publica a página do JARBAS (pasta web/) no GitHub Pages: https://marcospontoexe.github.io/IA/jarbas/
+# Só a pasta web/ vai para o site, e não o repositório inteiro.
+# Para funcionar, escolha uma vez em Settings > Pages > Source: "GitHub Actions".
+name: Publicar a página do JARBAS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Comandos de voz/JARBAS*/web/**"
+      - ".github/workflows/publicar-jarbas.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}jarbas/
+    steps:
+      - name: Baixar só a pasta da página
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Comandos de voz/JARBAS*/web/
+      - name: Montar o site
+        run: |
+          mkdir -p site/jarbas
+          cp -r "Comandos de voz"/JARBAS*/web/. site/jarbas/
+          rm -r site/jarbas/testes site/jarbas/README.md   # o teste precisa dos áudios, que não vão para o site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: publicacao
+        uses: actions/deploy-pages@v5

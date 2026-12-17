@@ -36,6 +36,8 @@ BLOCO = 512                                  # amostras por bloco (32 ms): o que
 BLOCOS_PRE = int(0.5 * C.FS / BLOCO) + 1     # 0,5 s guardados antes do início detectado
 N_CAPTURA = int(1.5 * C.FS)                  # pré-gravação + 1 s: cobre o recorte de 1,1 s com folga
 PRAZO_ACORDADO = 8.0                         # s
+MARGEM_VAD = int(0.03 * C.FS)                # 30 ms que o VADIterator acrescenta a cada lado da fala
+MIN_FALA = int(0.25 * C.FS)                  # fala mais curta é descartada, como o Silero faz no treino
 
 
 class Reconhecedor:
@@ -70,12 +72,13 @@ class Reconhecedor:
 class Escuta:
     """Recebe blocos do microfone e devolve ~1,5 s de áudio cada vez que alguém começa a falar."""
 
-    def __init__(self):
+    def __init__(self, vad=None):
         from silero_vad import VADIterator
-        self.vad = VADIterator(S.carregar_vad(), sampling_rate=C.FS, threshold=0.5, min_silence_duration_ms=100)
+        self.vad = VADIterator(vad or S.carregar_vad(), sampling_rate=C.FS, threshold=0.5, min_silence_duration_ms=100)
         self.pre = deque(maxlen=BLOCOS_PRE)
         self.captura = None
-        self.inicio_fala = 0
+        self.inicio_fala = 0                # posição do início da fala dentro da captura
+        self.comeco_fala = None             # a mesma posição, contada desde que o programa começou
         self.total = 0                      # amostras já entregues ao VAD (ele nunca é reiniciado)
 
     def alimentar(self, bloco):
@@ -88,9 +91,17 @@ class Escuta:
                 comeco_da_captura = inicio_do_bloco - sum(len(b) for b in self.pre)
                 self.captura = list(self.pre) + [bloco]
                 self.inicio_fala = max(evento["start"] - comeco_da_captura, 0)
+                self.comeco_fala = evento["start"]
             else:
                 self.pre.append(bloco)
             return None
+        if evento and "end" in evento and self.comeco_fala is not None:
+            fala = evento["end"] - self.comeco_fala - 2 * MARGEM_VAD
+            self.comeco_fala = None
+            if fala <= MIN_FALA:             # foi só um ruído curto: volta a esperar a palavra
+                self.pre.extend(self.captura + [bloco])
+                self.captura = None
+                return None
         self.captura.append(bloco)
         if sum(len(b) for b in self.captura) < N_CAPTURA:
             return None

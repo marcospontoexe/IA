@@ -1,0 +1,116 @@
+# JARBAS no navegador
+
+Esta pasta tem a página do JARBAS, o assistente de voz do meu TCC, para usar sem instalar nada: [marcospontoexe.github.io/IA/jarbas](https://marcospontoexe.github.io/IA/jarbas/). Um robô mordomo dorme até ouvir "Jarbas" e então liga e desliga os aparelhos de uma casa desenhada. Aqui você encontra como usar a página, como ela funciona, como abrir no seu computador e como publicar.
+
+## Índice
+
+- [Como usar](#como-usar)
+- [Como funciona](#como-funciona)
+- [Abrir no seu computador](#abrir-no-seu-computador)
+- [Receber os comandos no celular](#receber-os-comandos-no-celular)
+- [Publicar no GitHub Pages](#publicar-no-github-pages)
+- [O quanto ele acerta](#o-quanto-ele-acerta)
+- [Limitações](#limitações)
+- [Licenças](#licenças)
+
+## Como usar
+
+1. Abra a página e clique em **Ligar o microfone**. O navegador pede a sua permissão.
+2. Diga "Jarbas". O robô tira a touca de dormir e abre os olhos.
+3. Diga um aparelho ou cômodo: "TV", "café", "música", "sala", "quarto", "cozinha" ou "ar-condicionado".
+4. Espere um instante e diga "ligue" ou "desligue". O item acende ou apaga na casa, e o robô volta a dormir.
+
+A legenda embaixo do rosto mostra o que dá para dizer em cada momento, e a barra amarela, quanto tempo ele ainda espera (8 segundos, que recomeçam a cada palavra entendida). O botão **Como eu ouvi** mostra o som captado, o MFCC e a chance que a rede deu a cada palavra.
+
+A voz é processada no próprio navegador. O áudio não é gravado nem enviado.
+
+## Como funciona
+
+```mermaid
+flowchart LR
+    M["Microfone"] --> E["escuta.js: blocos de 32 ms a 16 kHz"]
+    E --> V["Silero VAD: alguém falou?"]
+    V --> R["Recorte de 1,1 s"]
+    R --> F["features.js: MFCC"]
+    F --> N["jarbas.onnx: qual palavra?"]
+    N --> A["assistente.js: estados"]
+    A --> T["tela.js: rosto, legenda e casa"]
+    A --> B["broker.js: MQTT (opcional)"]
+```
+
+Leia da esquerda para a direita: cada palavra percorre esse caminho em cerca de 1 segundo, o tempo de captar o recorte inteiro. É o mesmo caminho do `jarbas.py`, em Python.
+
+| Arquivo | O que faz |
+| --- | --- |
+| `index.html`, `estilo.css` | a página, o rosto e a casa, desenhados em SVG |
+| `js/principal.js` | liga as peças |
+| `js/escuta.js`, `js/microfone.worklet.js` | abrem o microfone, convertem para 16 kHz e separam cada palavra |
+| `js/features.js` | calcula o MFCC, com as mesmas contas do `features.py` |
+| `js/rede.js` | roda as duas redes (a que detecta voz e a que reconhece a palavra) com o ONNX Runtime |
+| `js/assistente.js` | a máquina de estados: dormindo, acordado, comando completo |
+| `js/tela.js`, `js/painel.js` | o que aparece na tela |
+| `js/broker.js` | envia os comandos por MQTT |
+| `modelo/` | a rede treinada e os parâmetros dela, gerados pelo `exportar_web.py` |
+| `testes/` | compara o navegador com o Python |
+
+O navegador baixa o ONNX Runtime e, se você usar o broker, a biblioteca MQTT.js do endereço cdn.jsdelivr.net. Na primeira visita são cerca de 5 MB.
+
+## Abrir no seu computador
+
+Você precisa do Python instalado e de internet. Abrir o `index.html` com dois cliques não funciona, porque o navegador bloqueia os módulos e a rede quando a página vem de um arquivo. Use um servidor local, a partir desta pasta:
+
+```bash
+python -m http.server 8000 --directory ..
+```
+
+| Endereço | Para quê |
+| --- | --- |
+| `http://localhost:8000/web/` | usar o JARBAS |
+| `http://localhost:8000/web/?simular` | testar a tela sem microfone, com um botão para cada palavra |
+| `http://localhost:8000/web/testes/` | comparar o navegador com o Python |
+
+Para parar o servidor, tecle Ctrl+C.
+
+**Como verificar se deu certo:** em `testes/`, depois de uns 10 segundos, deve aparecer "192 de 192 respostas iguais às do Python".
+
+Depois de treinar a rede de novo, rode `python exportar_web.py` na pasta [projeto_mlp_atualizado](../projeto_mlp_atualizado/) (antes, uma vez, `pip install onnx onnxscript`). Ele atualiza as pastas `modelo/` e `testes/`.
+
+## Receber os comandos no celular
+
+O botão **Enviar para um broker MQTT** publica cada comando como uma mensagem, por exemplo `tv_ligue`, a mesma do `jarbas.py`. O broker é um servidor que repassa mensagens para quem assina um tópico.
+
+1. Instale o aplicativo MyMQTT no celular ([Android](https://play.google.com/store/apps/details?id=at.tripwire.mqtt.client) ou [iPhone](https://apps.apple.com/us/app/mymqtt/id1634425878)).
+2. No aplicativo, conecte em `broker.hivemq.com`, porta `1883`, e assine o tópico que a página mostra.
+3. Na página, clique em **Conectar** e dê um comando.
+
+O broker que já vem preenchido é público: quem souber o tópico vê as mensagens e pode enviar outras. Use só para testes. Para controlar aparelhos de verdade, use um broker seu, com usuário e senha. O endereço precisa começar com `wss://` (WebSocket criptografado), porque o navegador bloqueia conexões sem criptografia numa página publicada. Por isso, um Mosquitto com a configuração padrão na rede de casa não serve.
+
+## Publicar no GitHub Pages
+
+O arquivo `.github/workflows/publicar-jarbas.yml`, na raiz do repositório, publica só esta pasta, a cada envio para a branch `main` que mude algo nela. É preciso liberar uma vez:
+
+1. No GitHub, abra o repositório e vá em **Settings > Pages**.
+2. Em **Source**, escolha **GitHub Actions**.
+3. Na aba **Actions**, abra "Publicar a página do JARBAS" e clique em **Run workflow**.
+
+Quando a execução ficar verde, a página está no ar.
+
+## O quanto ele acerta
+
+Com gravações que a rede nunca tinha ouvido, o JARBAS acerta **85,3 %** dos comandos pelo caminho do microfone.
+
+Fonte: `modelo/jarbas.json`, gravado pelo `exportar_web.py`. São as 189 gravações de comandos do conjunto de teste, passadas em blocos de 32 ms como se viessem do microfone; o valor é a média de 8 posições da palavra em relação aos blocos. Com o arquivo inteiro, e não ao vivo, a mesma rede acerta 88,4 % (167 de 189).
+
+O navegador responde igual ao Python nas 192 gravações reais do conjunto de teste (189 comandos e 3 de outras palavras), com diferença máxima de 0,0005 ponto percentual na confiança. Fonte: página `testes/`, no Chrome.
+
+## Limitações
+
+- Depois de acordado, ele ainda confunde palavras que não são comandos com comandos.
+- Quase todas as gravações do treino vieram do microfone de uma Orange Pi. Com outros microfones, o acerto pode ser diferente.
+- Testei no Chrome e no Edge do Windows, com gravações no lugar da voz. Não testei no Firefox, no Safari nem em celulares de verdade.
+- A página precisa ficar aberta para ouvir.
+
+## Licenças
+
+- Detector de voz [Silero VAD](https://github.com/snakers4/silero-vad): MIT (`modelo/LICENCA-silero-vad.txt`).
+- Fonte [Baloo 2](https://github.com/EkType/Baloo2): SIL Open Font License (`fontes/LICENCA-baloo-2.txt`).

@@ -2,6 +2,8 @@
 
 Esta pasta tem a versão nova do JARBAS, o assistente de voz do meu TCC de 2018. Ele reconhece 10 comandos curtos ("Jarbas", "ligue", "desligue", "música", "sala", "quarto", "cozinha", "ar-condicionado", "TV" e "café") pelo microfone do computador, sem internet, no Windows e no Ubuntu. Aqui você encontra o que cada arquivo faz, como instalar e rodar, e os resultados medidos. A explicação completa, com a teoria e figuras, está no notebook [jarbas_atualizado.ipynb](jarbas_atualizado.ipynb).
 
+Para experimentar sem instalar nada, abra a versão que roda no navegador: [marcospontoexe.github.io/IA/jarbas](https://marcospontoexe.github.io/IA/jarbas/). O código dela está em [../web/](../web/).
+
 ## Índice
 
 - [O que mudou em relação ao TCC](#o-que-mudou-em-relação-ao-tcc)
@@ -37,6 +39,7 @@ Os scripts estão na ordem em que são usados.
 | `modelo.py` | Define a rede (MLP) e grava e lê o arquivo do modelo |
 | `treino.py` | Treina a rede com early stopping e grava `modelo/jarbas_mlp.pt`, o relatório e os gráficos |
 | `jarbas.py` | O assistente: ouve o microfone, reconhece os comandos e executa a ação (opcionalmente por MQTT) |
+| `exportar_web.py` | Opcional: leva a rede treinada para a página web, em `../web/modelo/` |
 | `audio_io.py`, `config.py` | Leitura e gravação de áudio e as configurações comuns a todos os scripts |
 
 ## Como rodar
@@ -85,7 +88,7 @@ Os scripts estão na ordem em que são usados.
 
 Todos os scripts mostram as opções com `--help`, e a seção 5 do notebook explica cada uma. Para receber os comandos no celular por MQTT, veja a seção 5.8 dele.
 
-Para gravar mais exemplos, use `python banco_dados.py --locutor v07`, trocando `v07` pelo código do voluntário, e depois rode os passos 2 e 3 de novo.
+Para gravar mais exemplos, use `python banco_dados.py --locutor v07`, trocando `v07` pelo código do voluntário, e depois rode os passos 2 e 3 de novo. Para a página web também usar a rede nova, rode `pip install onnx onnxscript` (só na primeira vez) e `python exportar_web.py`.
 
 Para a rede se acostumar com o barulho da sua casa, use `python gravar_ruido.py --nome ventilador`, trocando `ventilador` pelo nome do ruído, e rode os passos 2 e 3 de novo. Sem outras opções, ele grava 30 s; `--segundos 60` muda a duração. Use o mesmo microfone do assistente e não deixe ninguém dizer os comandos durante a gravação. Com arquivos em `ruidos/`, metade dos ruídos sorteados para o treino vem deles; a validação e o teste não mudam. Os `.wav` dessa pasta vão para o GitHub com o projeto; ouça cada um antes de publicar, porque podem ter conversas ao fundo. O modelo publicado aqui foi treinado sem nenhum, e o efeito deles no acerto ainda não foi medido.
 
@@ -97,26 +100,27 @@ O modelo gravado em `modelo/jarbas_mlp.pt` foi avaliado no conjunto de teste, qu
 
 | Medida | Acerto |
 | --- | --- |
-| Teste completo (10 comandos e "desconhecido") | 78,8 % |
-| Só os 10 comandos | 84,7 % |
-| Teste com ruído de fundo a 10 dB | 77,4 % |
+| Teste completo (10 comandos e "desconhecido") | 83,2 % |
+| Só os 10 comandos | 88,4 % |
+| Só os 10 comandos, pelo caminho do microfone | 85,3 % |
+| Teste com ruído de fundo a 10 dB | 79,8 % |
 
-Fonte: saída do `python treino.py` (também gravada em `modelo/relatorio.json`), com os dados gerados pelo `python mfcc.py` e a semente 2018. O teste tem 208 exemplos: 189 de comandos e 19 de "desconhecido".
+Fonte: saída do `python treino.py` (também gravada em `modelo/relatorio.json`), com os dados gerados pelo `python mfcc.py` e a semente 2018. O teste tem 208 exemplos: 189 de comandos e 19 de "desconhecido". O acerto pelo caminho do microfone vem do `python exportar_web.py`: as mesmas 189 gravações passam em blocos de 32 ms, como ao vivo, e o valor é a média de 8 posições da palavra em relação aos blocos. Ele é menor porque, ao vivo, o detector de voz decide sem ouvir o que vem depois.
 
 O TCC relata 93 % de acerto nos áudios de teste (seção 4.3 do PDF, figura 26) e acerto acima de 80 % nos testes com o assistente, em ambiente limpo e com ruído (capítulo 5). Esses números vêm de outro conjunto de gravações: quase metade das que estão hoje no banco não estava no experimento de 2018 guardado no repositório, e elas são mais difíceis (seção 2 do notebook). Por isso, não se comparam diretamente com a tabela acima.
 
-Para ter uma comparação nos **mesmos** arquivos, o notebook treina e testa a adaptação em Python 3 do código do TCC com as mesmas 859 gravações de treino e 189 de teste, só com os 10 comandos. Ela usa os parâmetros do PDF: segmentação por energia com limiar de 7 %, MFCC de 10 quadros de 110 ms e rede de 36 neurônios com taxa de aprendizado 0,005, momentum 0,06 e 180 épocas.
+Para ter uma comparação nos **mesmos** arquivos, o notebook treina e testa a adaptação em Python 3 do código do TCC com as mesmas 889 gravações de treino e 189 de teste, só com os 10 comandos. Ela usa os parâmetros do PDF: segmentação por energia com limiar de 7 %, MFCC de 10 quadros de 110 ms e rede de 36 neurônios com taxa de aprendizado 0,005, momentum 0,06 e 180 épocas.
 
 | Método | Acerto nos mesmos 189 arquivos de teste |
 | --- | --- |
-| Adaptação do TCC em Python 3, com os parâmetros do PDF | 63,0 % (média de 3 sementes: 60,8 %, 60,8 % e 67,2 %) |
-| Versão nova | 84,7 % |
+| Adaptação do TCC em Python 3, com os parâmetros do PDF | 63,0 % (média de 3 sementes: 63,0 %, 60,8 % e 65,1 %) |
+| Versão nova | 88,4 % |
 
-Fonte: seção 6.3 do [notebook](jarbas_atualizado.ipynb). Nele também estão a variação com a semente (79,3 % ± 1,1 % no teste completo, em 5 treinos) e a matriz de confusão.
+Fonte: seção 6.3 do [notebook](jarbas_atualizado.ipynb). Nele também estão a variação com a semente (81,6 % ± 1,7 % no teste completo, em 5 treinos) e a matriz de confusão.
 
 ## Limitações
 
-- Os exemplos da classe "desconhecido" são sintéticos (palavras invertidas, palavras emendadas e ruído), e a rede ainda erra muito nessa classe. Gravações reais com o `banco_dados.py` resolvem isso melhor.
-- "Jarbas" tem só 60 gravações, contra 124 a 133 dos outros comandos.
+- A classe "desconhecido" tem só 26 gravações reais; o resto são exemplos sintéticos (palavras invertidas, palavras emendadas e ruído). A rede ainda erra muito nela: acerta 6 dos 19 exemplos do teste. Mais gravações com o `banco_dados.py` devem ajudar.
+- "Jarbas" tem só 63 gravações, contra 127 a 136 dos outros comandos.
 - Quase todo o banco foi gravado com o microfone da Orange Pi; o microfone de um computador soa diferente.
 - A MLP recebe o MFCC achatado num vetor e perde acerto quando a palavra começa mais cedo ou mais tarde no recorte. A próxima etapa é uma CNN pequena sobre o espectrograma log-Mel (veja a seção 7 do notebook).
