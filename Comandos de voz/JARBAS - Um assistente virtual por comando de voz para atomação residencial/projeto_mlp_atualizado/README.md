@@ -2,7 +2,7 @@
 
 Esta pasta tem a versão nova do JARBAS, o assistente de voz do meu TCC de 2018. Ele reconhece 10 comandos curtos ("Jarbas", "ligue", "desligue", "música", "sala", "quarto", "cozinha", "ar-condicionado", "TV" e "café") pelo microfone do computador, sem internet, no Windows e no Ubuntu. Aqui você encontra o que cada arquivo faz, como instalar e rodar, e os resultados medidos. A explicação completa, com a teoria e figuras, está no notebook [jarbas_atualizado.ipynb](jarbas_atualizado.ipynb).
 
-Para experimentar sem instalar nada, abra a versão que roda no navegador: [marcospontoexe.github.io/IA/jarbas](https://marcospontoexe.github.io/IA/jarbas/). O código dela está em [../web/](../web/).
+Para experimentar sem instalar nada, abra a versão que roda no navegador: [marcospontoexe.github.io/IA/jarbas](https://marcospontoexe.github.io/IA/jarbas/). O código dela está em [web/](web/).
 
 ## Índice
 
@@ -39,7 +39,7 @@ Os scripts estão na ordem em que são usados.
 | `modelo.py` | Define a rede (MLP) e grava e lê o arquivo do modelo |
 | `treino.py` | Treina a rede com early stopping e grava `modelo/jarbas_mlp.pt`, o relatório e os gráficos |
 | `jarbas.py` | O assistente: ouve o microfone, reconhece os comandos e executa a ação (opcionalmente por MQTT) |
-| `exportar_web.py` | Opcional: leva a rede treinada para a página web, em `../web/modelo/` |
+| `exportar_web.py` | Opcional: leva a rede treinada para a página web, em `web/modelo/` |
 | `audio_io.py`, `config.py` | Leitura e gravação de áudio e as configurações comuns a todos os scripts |
 
 ## Como rodar

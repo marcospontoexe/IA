@@ -92,18 +92,18 @@ Para usar o JARBAS, basta o [endereço da página](https://marcospontoexe.github
 É preciso ter o projeto baixado, o Python instalado e internet. Abrir o `index.html` com dois cliques não funciona, porque o navegador bloqueia os módulos e a rede quando a página vem de um arquivo. Rode um servidor local nesta pasta:
 
 ```bash
-python -m http.server 8000 --directory ..
+python -m http.server 8000 --directory ../..
 ```
 
 | Endereço | Para quê |
 | --- | --- |
-| `http://localhost:8000/web/` | usar o JARBAS |
-| `http://localhost:8000/web/?simular` | testar a tela sem microfone, com um botão para cada palavra |
-| `http://localhost:8000/web/testes/` | comparar o navegador com o Python |
+| `http://localhost:8000/projeto_mlp_atualizado/web/` | usar o JARBAS |
+| `http://localhost:8000/projeto_mlp_atualizado/web/?simular` | testar a tela sem microfone, com um botão para cada palavra |
+| `http://localhost:8000/projeto_mlp_atualizado/web/testes/` | comparar o navegador com o Python |
 
 Depois de uns 10 segundos, a página `testes/` deve mostrar "192 de 192 respostas iguais às do Python". Para parar o servidor, tecle Ctrl+C.
 
-Depois de treinar a rede de novo, rode `python exportar_web.py` na pasta [projeto_mlp_atualizado](../projeto_mlp_atualizado/) (antes, uma vez, `pip install onnx onnxscript`). Ele atualiza as pastas `modelo/` e `testes/`.
+Depois de treinar a rede de novo, rode `python exportar_web.py` na pasta [projeto_mlp_atualizado](../) (antes, uma vez, `pip install onnx onnxscript`). Ele atualiza as pastas `modelo/` e `testes/`.
 
 ### Publicar uma cópia
 

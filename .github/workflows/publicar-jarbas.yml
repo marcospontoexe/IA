@@ -1,4 +1,4 @@
-# Publica a página do JARBAS (pasta web/) no GitHub Pages: https://marcospontoexe.github.io/IA/jarbas/
+# Publica a página do JARBAS (pasta projeto_mlp_atualizado/web/) no GitHub Pages: https://marcospontoexe.github.io/IA/jarbas/
 # Só a pasta web/ vai para o site, e não o repositório inteiro.
 # Para funcionar, escolha uma vez em Settings > Pages > Source: "GitHub Actions".
 name: Publicar a página do JARBAS
@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "Comandos de voz/JARBAS*/web/**"
+      - "Comandos de voz/JARBAS*/projeto_mlp_atualizado/web/**"
       - ".github/workflows/publicar-jarbas.yml"
   workflow_dispatch:
 
@@ -32,11 +32,11 @@ jobs:
         with:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /Comandos de voz/JARBAS*/web/
+            /Comandos de voz/JARBAS*/projeto_mlp_atualizado/web/
       - name: Montar o site
         run: |
           mkdir -p site/jarbas
-          cp -r "Comandos de voz"/JARBAS*/web/. site/jarbas/
+          cp -r "Comandos de voz"/JARBAS*/projeto_mlp_atualizado/web/. site/jarbas/
           rm -r site/jarbas/testes site/jarbas/README.md   # o teste precisa dos áudios, que não vão para o site
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

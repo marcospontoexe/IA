@@ -1,4 +1,4 @@
-"""Leva a rede treinada para a página web: grava em ../web/modelo/ o que o navegador precisa.
+"""Leva a rede treinada para a página web: grava em web/modelo/ o que o navegador precisa.
 
   jarbas.onnx       a rede do treino.py em ONNX: entra o MFCC e saem as probabilidades. Também saem a
                     ativação dos neurônios e os pesos, que a página usa para desenhar a rede
@@ -6,8 +6,8 @@
   ruido_fixo.bin    o ruído muito fraco que o features.py soma ao áudio
   silero_vad.onnx   o detector de voz, copiado da biblioteca silero-vad
 
-Também grava ../web/testes/referencia.json, com a resposta do Python para cada gravação do
-conjunto de teste. A página ../web/testes/ roda os mesmos áudios no navegador e compara.
+Também grava web/testes/referencia.json, com a resposta do Python para cada gravação do
+conjunto de teste. A página web/testes/ roda os mesmos áudios no navegador e compara.
 
 Rode depois de cada treino:
   pip install onnx onnxscript
@@ -28,7 +28,7 @@ import jarbas as J
 import modelo as M
 from audio_io import ler_wav
 
-PASTA_WEB = C.PASTA_PROJETO.parent / "web"
+PASTA_WEB = C.PASTA_PROJETO / "web"
 # O microfone entrega blocos de 32 ms, e a palavra pode começar em qualquer ponto de um bloco.
 # Por isso o acerto ao vivo é a média de 8 alinhamentos, e não de um só.
 DESLOCAMENTOS = range(0, J.BLOCO, 64)
