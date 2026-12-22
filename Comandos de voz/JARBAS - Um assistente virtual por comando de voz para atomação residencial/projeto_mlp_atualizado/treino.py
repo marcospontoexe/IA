@@ -138,10 +138,10 @@ def graficos(hist, matriz):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--ocultos", type=int, default=128, help="neurônios na camada oculta")
-    parser.add_argument("--dropout", type=float, default=0.5)
+    parser.add_argument("--ocultos", type=int, default=256, help="neurônios na camada oculta")
+    parser.add_argument("--dropout", type=float, default=0.3)
     parser.add_argument("--taxa", type=float, default=1e-3, help="taxa de aprendizado do Adam")
-    parser.add_argument("--decaimento", type=float, default=1e-4, help="weight decay (regularização L2)")
+    parser.add_argument("--decaimento", type=float, default=1e-3, help="weight decay (regularização L2)")
     parser.add_argument("--lote", type=int, default=64)
     parser.add_argument("--max-epocas", type=int, default=300)
     parser.add_argument("--paciencia", type=int, default=20, help="épocas sem melhorar antes de parar")

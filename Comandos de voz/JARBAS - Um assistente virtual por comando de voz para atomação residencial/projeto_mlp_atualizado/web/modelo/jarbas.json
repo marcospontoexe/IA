@@ -12,7 +12,7 @@
     "cafe",
     "desconhecido"
   ],
-  "limiar": 0.0,
+  "limiar": 0.3,
   "pre_gravacao": 0.3,
   "config_features": {
     "fs": 16000,
@@ -27,5 +27,5 @@
     "pre_enfase": 0.97,
     "cmn": true
   },
-  "acerto_ao_vivo": 0.8531746031746031
+  "acerto_ao_vivo": 0.8234126984126984
 }

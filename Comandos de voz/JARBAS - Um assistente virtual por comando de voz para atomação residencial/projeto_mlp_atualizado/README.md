@@ -90,7 +90,7 @@ Todos os scripts mostram as opções com `--help`, e a seção 5 do notebook exp
 
 Para gravar mais exemplos, use `python banco_dados.py --locutor v07`, trocando `v07` pelo código do voluntário, e depois rode os passos 2 e 3 de novo. Para a página web também usar a rede nova, rode `pip install onnx onnxscript` (só na primeira vez) e `python exportar_web.py`.
 
-Para a rede se acostumar com o barulho da sua casa, use `python gravar_ruido.py --nome ventilador`, trocando `ventilador` pelo nome do ruído, e rode os passos 2 e 3 de novo. Sem outras opções, ele grava 30 s; `--segundos 60` muda a duração. Use o mesmo microfone do assistente e não deixe ninguém dizer os comandos durante a gravação. Com arquivos em `ruidos/`, metade dos ruídos sorteados para o treino vem deles; a validação e o teste não mudam. Os `.wav` dessa pasta vão para o GitHub com o projeto; ouça cada um antes de publicar, porque podem ter conversas ao fundo. O modelo publicado aqui foi treinado sem nenhum, e o efeito deles no acerto ainda não foi medido.
+Para a rede se acostumar com o barulho da sua casa, use `python gravar_ruido.py --nome ventilador`, trocando `ventilador` pelo nome do ruído, e rode os passos 2 e 3 de novo. Sem outras opções, ele grava 30 s; `--segundos 60` muda a duração. Use o mesmo microfone do assistente e não deixe ninguém dizer os comandos durante a gravação. Com arquivos em `ruidos/`, metade dos ruídos sorteados para o treino vem deles; a validação e o teste não mudam. Os `.wav` dessa pasta vão para o GitHub com o projeto. O modelo publicado aqui foi treinado com quatro: chuva, conversa, liquidificador e trânsito.
 
 **Como verificar se deu certo:** `python jarbas.py --wav ../dataset/10-Jarbas/2.wav` deve responder `jarbas`. No modo com microfone, cada fala aparece como uma linha `ouvi: <classe> (confiança …)`.
 
@@ -100,12 +100,12 @@ O modelo gravado em `modelo/jarbas_mlp.pt` foi avaliado no conjunto de teste, qu
 
 | Medida | Acerto |
 | --- | --- |
-| Teste completo (10 comandos e "desconhecido") | 83,2 % |
-| Só os 10 comandos | 88,4 % |
-| Só os 10 comandos, pelo caminho do microfone | 85,3 % |
-| Teste com ruído de fundo a 10 dB | 79,8 % |
+| Teste completo (10 comandos e "desconhecido") | 79,3 % |
+| Só os 10 comandos | 84,7 % |
+| Só os 10 comandos, pelo caminho do microfone | 82,3 % |
+| Teste com ruído de fundo a 10 dB | 78,8 % |
 
-Fonte: saída do `python treino.py` (também gravada em `modelo/relatorio.json`), com os dados gerados pelo `python mfcc.py` e a semente 2018. O teste tem 208 exemplos: 189 de comandos e 19 de "desconhecido". O acerto pelo caminho do microfone vem do `python exportar_web.py`: as mesmas 189 gravações passam em blocos de 32 ms, como ao vivo, e o valor é a média de 8 posições da palavra em relação aos blocos. Ele é menor porque, ao vivo, o detector de voz decide sem ouvir o que vem depois.
+Fonte: saída do `python treino.py` (também gravada em `modelo/relatorio.json`), com os dados gerados pelo `python mfcc.py` e a semente 2018. O teste tem 208 exemplos: 189 de comandos e 19 de "desconhecido". Os de "desconhecido" são sintéticos, porque as gravações reais dessa classe são todas minhas e ficaram no treino. O acerto pelo caminho do microfone vem do `python exportar_web.py`: as mesmas 189 gravações passam em blocos de 32 ms, como ao vivo, e o valor é a média de 8 posições da palavra em relação aos blocos. Ele é menor porque, ao vivo, o detector de voz decide sem ouvir o que vem depois.
 
 O TCC relata 93 % de acerto nos áudios de teste (seção 4.3 do PDF, figura 26) e acerto acima de 80 % nos testes com o assistente, em ambiente limpo e com ruído (capítulo 5). Esses números vêm de outro conjunto de gravações: quase metade das que estão hoje no banco não estava no experimento de 2018 guardado no repositório, e elas são mais difíceis (seção 2 do notebook). Por isso, não se comparam diretamente com a tabela acima.
 
@@ -114,13 +114,14 @@ Para ter uma comparação nos **mesmos** arquivos, o notebook treina e testa a a
 | Método | Acerto nos mesmos 189 arquivos de teste |
 | --- | --- |
 | Adaptação do TCC em Python 3, com os parâmetros do PDF | 63,0 % (média de 3 sementes: 63,0 %, 60,8 % e 65,1 %) |
-| Versão nova | 88,4 % |
+| Versão nova | 84,7 % |
 
-Fonte: seção 6.3 do [notebook](jarbas_atualizado.ipynb). Nele também estão a variação com a semente (81,6 % ± 1,7 % no teste completo, em 5 treinos) e a matriz de confusão.
+Fonte: seção 6.3 do [notebook](jarbas_atualizado.ipynb). Nele também estão a variação com a semente (78,0 % ± 0,9 % no teste completo, em 5 treinos) e a matriz de confusão.
 
 ## Limitações
 
-- A classe "desconhecido" tem só 26 gravações reais; o resto são exemplos sintéticos (palavras invertidas, palavras emendadas e ruído). A rede ainda erra muito nela: acerta 6 dos 19 exemplos do teste. Mais gravações com o `banco_dados.py` devem ajudar.
+- A classe "desconhecido" tem 67 gravações reais, todas minhas, completadas com exemplos sintéticos (palavras invertidas, palavras emendadas e ruído). Como são de uma pessoa só, elas ficam no treino, e o teste só tem exemplos sintéticos: a rede acerta 5 dos 19. Ainda falta medir se ela recusa palavras reais ditas por outras pessoas.
+- A rede também recusa comandos certos: 13 dos 189 comandos do teste viraram "desconhecido".
 - "Jarbas" tem só 63 gravações, contra 127 a 136 dos outros comandos.
 - Quase todo o banco foi gravado com o microfone da Orange Pi; o microfone de um computador soa diferente.
 - A MLP recebe o MFCC achatado num vetor e perde acerto quando a palavra começa mais cedo ou mais tarde no recorte. A próxima etapa é uma CNN pequena sobre o espectrograma log-Mel (veja a seção 7 do notebook).

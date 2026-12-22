@@ -48,13 +48,13 @@ Leia da esquerda para a direita: cada palavra percorre esse caminho em cerca de 
 | `js/rede.js` | roda as duas redes (a que detecta voz e a que reconhece a palavra) com o ONNX Runtime |
 | `js/assistente.js` | a máquina de estados: dormindo, acordado, comando completo |
 | `js/tela.js`, `js/painel.js` | o que aparece na tela |
-| `js/desenho.js` | desenha a rede neural. São 181 mil ligações, então aparecem só as 14 entradas e os 16 neurônios ocultos que mais influenciaram a resposta |
+| `js/desenho.js` | desenha a rede neural. São 362 mil ligações, então aparecem só as 14 entradas e os 16 neurônios ocultos que mais influenciaram a resposta |
 | `js/broker.js` | envia os comandos por MQTT |
 | `modelo/` | as duas redes e os parâmetros delas, gravados pelo `exportar_web.py` |
 | `fontes/` | a fonte das letras |
 | `testes/` | compara o navegador com o Python |
 
-O navegador baixa o ONNX Runtime e, se você usar o broker, a biblioteca MQTT.js do endereço cdn.jsdelivr.net. Na primeira visita são cerca de 5 MB.
+O navegador baixa o ONNX Runtime e, se você usar o broker, a biblioteca MQTT.js do endereço cdn.jsdelivr.net. Na primeira visita são cerca de 6 MB.
 
 ## Receber os comandos no celular
 
@@ -68,17 +68,18 @@ O broker que já vem preenchido é público e serve para testes: quem souber o t
 
 ## O quanto ele acerta
 
-Com gravações que a rede nunca tinha ouvido, o JARBAS acerta **85,3 %** dos comandos pelo caminho do microfone.
+Com gravações que a rede nunca tinha ouvido, o JARBAS acerta **82,3 %** dos comandos pelo caminho do microfone.
 
-Fonte: `modelo/jarbas.json`, gravado pelo `exportar_web.py`. São as 189 gravações de comandos do conjunto de teste, passadas em blocos de 32 ms como se viessem do microfone; o valor é a média de 8 posições da palavra em relação aos blocos. Com o arquivo inteiro, e não ao vivo, a mesma rede acerta 88,4 % (167 de 189), segundo a saída do `treino.py`.
+Fonte: `modelo/jarbas.json`, gravado pelo `exportar_web.py`. São as 189 gravações de comandos do conjunto de teste, passadas em blocos de 32 ms como se viessem do microfone; o valor é a média de 8 posições da palavra em relação aos blocos. Com o arquivo inteiro, e não ao vivo, a mesma rede acerta 84,7 % (160 de 189), segundo a saída do `treino.py`.
 
-O navegador responde igual ao Python nas 192 gravações reais do conjunto de teste (189 comandos e 3 de outras palavras), com diferença máxima de 0,0005 ponto percentual na confiança. Fonte: página `testes/`, no Chrome ([como abrir](#abrir-no-computador)).
+O navegador responde igual ao Python nas 189 gravações reais do conjunto de teste, todas de comandos (os exemplos de outras palavras do teste são sintéticos), com diferença máxima de 0,0005 ponto percentual na confiança. Fonte: página `testes/`, no Chrome ([como abrir](#abrir-no-computador)).
 
-Falando no microfone, ele também funcionou bem no Chrome, no computador e no celular, e no Edge, no computador. Esse teste foi só de uso, sem medir o acerto.
+Falando no microfone, a versão anterior da rede funcionou bem no Chrome, no computador e no celular, e no Edge, no computador. Esse teste foi só de uso, sem medir o acerto, e ainda não o repeti com a rede atual.
 
 ## Limitações
 
 - Depois de acordado, ele ainda confunde palavras que não são comandos com comandos.
+- Às vezes ele recusa um comando certo: no teste, 13 dos 189 comandos viraram "outra palavra".
 - Quase todas as gravações do treino vieram do microfone de uma Orange Pi. Com outros microfones, o acerto pode ser diferente.
 - Não testei no Firefox nem no Safari.
 - A página precisa ficar aberta para ouvir.
@@ -101,7 +102,7 @@ python -m http.server 8000 --directory ../..
 | `http://localhost:8000/projeto_mlp_atualizado/web/?simular` | testar a tela sem microfone, com um botão para cada palavra |
 | `http://localhost:8000/projeto_mlp_atualizado/web/testes/` | comparar o navegador com o Python |
 
-Depois de uns 10 segundos, a página `testes/` deve mostrar "192 de 192 respostas iguais às do Python". Para parar o servidor, tecle Ctrl+C.
+Depois de uns 10 segundos, a página `testes/` deve mostrar "189 de 189 respostas iguais às do Python". Para parar o servidor, tecle Ctrl+C.
 
 Depois de treinar a rede de novo, rode `python exportar_web.py` na pasta [projeto_mlp_atualizado](../) (antes, uma vez, `pip install onnx onnxscript`). Ele atualiza as pastas `modelo/` e `testes/`.
 
