@@ -1,0 +1,1136 @@
+[
+ {
+  "arquivo": "10-Jarbas/1.wav",
+  "classe": "jarbas",
+  "python": "jarbas",
+  "confianca": 0.55012
+ },
+ {
+  "arquivo": "10-Jarbas/2.wav",
+  "classe": "jarbas",
+  "python": "jarbas",
+  "confianca": 0.65547
+ },
+ {
+  "arquivo": "10-Jarbas/22.wav",
+  "classe": "jarbas",
+  "python": "desconhecido",
+  "confianca": 0.49161
+ },
+ {
+  "arquivo": "10-Jarbas/23.wav",
+  "classe": "jarbas",
+  "python": "desconhecido",
+  "confianca": 0.31955
+ },
+ {
+  "arquivo": "10-Jarbas/24.wav",
+  "classe": "jarbas",
+  "python": "jarbas",
+  "confianca": 0.99338
+ },
+ {
+  "arquivo": "10-Jarbas/3.wav",
+  "classe": "jarbas",
+  "python": "jarbas",
+  "confianca": 0.97637
+ },
+ {
+  "arquivo": "10-Jarbas/34.wav",
+  "classe": "jarbas",
+  "python": "jarbas",
+  "confianca": 0.92291
+ },
+ {
+  "arquivo": "10-Jarbas/35.wav",
+  "classe": "jarbas",
+  "python": "jarbas",
+  "confianca": 0.99575
+ },
+ {
+  "arquivo": "10-Jarbas/36.wav",
+  "classe": "jarbas",
+  "python": "jarbas",
+  "confianca": 0.99581
+ },
+ {
+  "arquivo": "11-Ligue/118.wav",
+  "classe": "ligue",
+  "python": "desconhecido",
+  "confianca": 0.36967
+ },
+ {
+  "arquivo": "11-Ligue/119.wav",
+  "classe": "ligue",
+  "python": "ligue",
+  "confianca": 0.60456
+ },
+ {
+  "arquivo": "11-Ligue/120.wav",
+  "classe": "ligue",
+  "python": null,
+  "confianca": 0.0
+ },
+ {
+  "arquivo": "11-Ligue/121.wav",
+  "classe": "ligue",
+  "python": "ligue",
+  "confianca": 0.80597
+ },
+ {
+  "arquivo": "11-Ligue/122.wav",
+  "classe": "ligue",
+  "python": "ligue",
+  "confianca": 0.92172
+ },
+ {
+  "arquivo": "11-Ligue/123.wav",
+  "classe": "ligue",
+  "python": "ligue",
+  "confianca": 0.65554
+ },
+ {
+  "arquivo": "11-Ligue/13.wav",
+  "classe": "ligue",
+  "python": "ligue",
+  "confianca": 0.97254
+ },
+ {
+  "arquivo": "11-Ligue/14.wav",
+  "classe": "ligue",
+  "python": "ligue",
+  "confianca": 0.96613
+ },
+ {
+  "arquivo": "11-Ligue/15.wav",
+  "classe": "ligue",
+  "python": "ligue",
+  "confianca": 0.69184
+ },
+ {
+  "arquivo": "11-Ligue/46.wav",
+  "classe": "ligue",
+  "python": "ligue",
+  "confianca": 0.80406
+ },
+ {
+  "arquivo": "11-Ligue/47.wav",
+  "classe": "ligue",
+  "python": "desconhecido",
+  "confianca": 0.42426
+ },
+ {
+  "arquivo": "11-Ligue/48.wav",
+  "classe": "ligue",
+  "python": "ligue",
+  "confianca": 0.91334
+ },
+ {
+  "arquivo": "11-Ligue/55.wav",
+  "classe": "ligue",
+  "python": "ligue",
+  "confianca": 0.9658
+ },
+ {
+  "arquivo": "11-Ligue/56.wav",
+  "classe": "ligue",
+  "python": "ligue",
+  "confianca": 0.98605
+ },
+ {
+  "arquivo": "11-Ligue/57.wav",
+  "classe": "ligue",
+  "python": "ligue",
+  "confianca": 0.92808
+ },
+ {
+  "arquivo": "11-Ligue/67.wav",
+  "classe": "ligue",
+  "python": "ligue",
+  "confianca": 0.98493
+ },
+ {
+  "arquivo": "11-Ligue/68.wav",
+  "classe": "ligue",
+  "python": "ligue",
+  "confianca": 0.9785
+ },
+ {
+  "arquivo": "11-Ligue/69.wav",
+  "classe": "ligue",
+  "python": "ligue",
+  "confianca": 0.63956
+ },
+ {
+  "arquivo": "11-Ligue/70.wav",
+  "classe": "ligue",
+  "python": "ligue",
+  "confianca": 0.55029
+ },
+ {
+  "arquivo": "11-Ligue/71.wav",
+  "classe": "ligue",
+  "python": "ligue",
+  "confianca": 0.80296
+ },
+ {
+  "arquivo": "11-Ligue/72.wav",
+  "classe": "ligue",
+  "python": "desconhecido",
+  "confianca": 0.33274
+ },
+ {
+  "arquivo": "12-Desligue/118.wav",
+  "classe": "desligue",
+  "python": "desligue",
+  "confianca": 0.86667
+ },
+ {
+  "arquivo": "12-Desligue/119.wav",
+  "classe": "desligue",
+  "python": "desligue",
+  "confianca": 0.94698
+ },
+ {
+  "arquivo": "12-Desligue/120.wav",
+  "classe": "desligue",
+  "python": "desligue",
+  "confianca": 0.89898
+ },
+ {
+  "arquivo": "12-Desligue/19.wav",
+  "classe": "desligue",
+  "python": "desligue",
+  "confianca": 0.86567
+ },
+ {
+  "arquivo": "12-Desligue/20.wav",
+  "classe": "desligue",
+  "python": "desligue",
+  "confianca": 0.89433
+ },
+ {
+  "arquivo": "12-Desligue/21.wav",
+  "classe": "desligue",
+  "python": "desligue",
+  "confianca": 0.84395
+ },
+ {
+  "arquivo": "12-Desligue/34.wav",
+  "classe": "desligue",
+  "python": "desligue",
+  "confianca": 0.99464
+ },
+ {
+  "arquivo": "12-Desligue/35.wav",
+  "classe": "desligue",
+  "python": "desligue",
+  "confianca": 0.96994
+ },
+ {
+  "arquivo": "12-Desligue/36.wav",
+  "classe": "desligue",
+  "python": "desligue",
+  "confianca": 0.81005
+ },
+ {
+  "arquivo": "12-Desligue/4.wav",
+  "classe": "desligue",
+  "python": "desligue",
+  "confianca": 0.73388
+ },
+ {
+  "arquivo": "12-Desligue/46.wav",
+  "classe": "desligue",
+  "python": "desligue",
+  "confianca": 0.67274
+ },
+ {
+  "arquivo": "12-Desligue/47.wav",
+  "classe": "desligue",
+  "python": "desligue",
+  "confianca": 0.88498
+ },
+ {
+  "arquivo": "12-Desligue/48.wav",
+  "classe": "desligue",
+  "python": "desligue",
+  "confianca": 0.74128
+ },
+ {
+  "arquivo": "12-Desligue/5.wav",
+  "classe": "desligue",
+  "python": "desligue",
+  "confianca": 0.99531
+ },
+ {
+  "arquivo": "12-Desligue/6.wav",
+  "classe": "desligue",
+  "python": "desconhecido",
+  "confianca": 0.43536
+ },
+ {
+  "arquivo": "12-Desligue/85.wav",
+  "classe": "desligue",
+  "python": "desligue",
+  "confianca": 0.99683
+ },
+ {
+  "arquivo": "12-Desligue/86.wav",
+  "classe": "desligue",
+  "python": "desligue",
+  "confianca": 0.99245
+ },
+ {
+  "arquivo": "12-Desligue/87.wav",
+  "classe": "desligue",
+  "python": "desligue",
+  "confianca": 0.93701
+ },
+ {
+  "arquivo": "13-Música/103.wav",
+  "classe": "musica",
+  "python": "musica",
+  "confianca": 0.73363
+ },
+ {
+  "arquivo": "13-Música/104.wav",
+  "classe": "musica",
+  "python": "musica",
+  "confianca": 0.92392
+ },
+ {
+  "arquivo": "13-Música/105.wav",
+  "classe": "musica",
+  "python": "musica",
+  "confianca": 0.98523
+ },
+ {
+  "arquivo": "13-Música/16.wav",
+  "classe": "musica",
+  "python": "desconhecido",
+  "confianca": 0.48172
+ },
+ {
+  "arquivo": "13-Música/17.wav",
+  "classe": "musica",
+  "python": "cozinha",
+  "confianca": 0.56112
+ },
+ {
+  "arquivo": "13-Música/18.wav",
+  "classe": "musica",
+  "python": "musica",
+  "confianca": 0.9498
+ },
+ {
+  "arquivo": "13-Música/43.wav",
+  "classe": "musica",
+  "python": "musica",
+  "confianca": 0.98509
+ },
+ {
+  "arquivo": "13-Música/44.wav",
+  "classe": "musica",
+  "python": "musica",
+  "confianca": 0.77117
+ },
+ {
+  "arquivo": "13-Música/45.wav",
+  "classe": "musica",
+  "python": "musica",
+  "confianca": 0.55953
+ },
+ {
+  "arquivo": "13-Música/52.wav",
+  "classe": "musica",
+  "python": "musica",
+  "confianca": 0.82144
+ },
+ {
+  "arquivo": "13-Música/53.wav",
+  "classe": "musica",
+  "python": "musica",
+  "confianca": 0.98288
+ },
+ {
+  "arquivo": "13-Música/54.wav",
+  "classe": "musica",
+  "python": "musica",
+  "confianca": 0.99548
+ },
+ {
+  "arquivo": "13-Música/55.wav",
+  "classe": "musica",
+  "python": "musica",
+  "confianca": 0.99164
+ },
+ {
+  "arquivo": "13-Música/56.wav",
+  "classe": "musica",
+  "python": "musica",
+  "confianca": 0.99335
+ },
+ {
+  "arquivo": "13-Música/57.wav",
+  "classe": "musica",
+  "python": "musica",
+  "confianca": 0.99391
+ },
+ {
+  "arquivo": "13-Música/64.wav",
+  "classe": "musica",
+  "python": "musica",
+  "confianca": 0.94744
+ },
+ {
+  "arquivo": "13-Música/65.wav",
+  "classe": "musica",
+  "python": "musica",
+  "confianca": 0.87521
+ },
+ {
+  "arquivo": "13-Música/66.wav",
+  "classe": "musica",
+  "python": "desconhecido",
+  "confianca": 0.47513
+ },
+ {
+  "arquivo": "14-Sala/16.wav",
+  "classe": "sala",
+  "python": "desconhecido",
+  "confianca": 0.74602
+ },
+ {
+  "arquivo": "14-Sala/17.wav",
+  "classe": "sala",
+  "python": "desconhecido",
+  "confianca": 0.27262
+ },
+ {
+  "arquivo": "14-Sala/18.wav",
+  "classe": "sala",
+  "python": "sala",
+  "confianca": 0.79752
+ },
+ {
+  "arquivo": "14-Sala/31.wav",
+  "classe": "sala",
+  "python": "sala",
+  "confianca": 0.99202
+ },
+ {
+  "arquivo": "14-Sala/32.wav",
+  "classe": "sala",
+  "python": "sala",
+  "confianca": 0.95367
+ },
+ {
+  "arquivo": "14-Sala/33.wav",
+  "classe": "sala",
+  "python": "sala",
+  "confianca": 0.90028
+ },
+ {
+  "arquivo": "14-Sala/34.wav",
+  "classe": "sala",
+  "python": "sala",
+  "confianca": 0.99779
+ },
+ {
+  "arquivo": "14-Sala/35.wav",
+  "classe": "sala",
+  "python": "sala",
+  "confianca": 0.96342
+ },
+ {
+  "arquivo": "14-Sala/36.wav",
+  "classe": "sala",
+  "python": "sala",
+  "confianca": 0.95443
+ },
+ {
+  "arquivo": "14-Sala/40.wav",
+  "classe": "sala",
+  "python": "sala",
+  "confianca": 0.99766
+ },
+ {
+  "arquivo": "14-Sala/41.wav",
+  "classe": "sala",
+  "python": "sala",
+  "confianca": 0.9968
+ },
+ {
+  "arquivo": "14-Sala/42.wav",
+  "classe": "sala",
+  "python": "sala",
+  "confianca": 0.99797
+ },
+ {
+  "arquivo": "14-Sala/49.wav",
+  "classe": "sala",
+  "python": "sala",
+  "confianca": 0.98528
+ },
+ {
+  "arquivo": "14-Sala/50.wav",
+  "classe": "sala",
+  "python": "sala",
+  "confianca": 0.88055
+ },
+ {
+  "arquivo": "14-Sala/51.wav",
+  "classe": "sala",
+  "python": "sala",
+  "confianca": 0.97627
+ },
+ {
+  "arquivo": "14-Sala/58.wav",
+  "classe": "sala",
+  "python": "sala",
+  "confianca": 0.63331
+ },
+ {
+  "arquivo": "14-Sala/59.wav",
+  "classe": "sala",
+  "python": "sala",
+  "confianca": 0.86895
+ },
+ {
+  "arquivo": "14-Sala/60.wav",
+  "classe": "sala",
+  "python": "sala",
+  "confianca": 0.7967
+ },
+ {
+  "arquivo": "15-Quarto/109.wav",
+  "classe": "quarto",
+  "python": "quarto",
+  "confianca": 0.99722
+ },
+ {
+  "arquivo": "15-Quarto/110.wav",
+  "classe": "quarto",
+  "python": "ar-condicionado",
+  "confianca": 0.60444
+ },
+ {
+  "arquivo": "15-Quarto/111.wav",
+  "classe": "quarto",
+  "python": "quarto",
+  "confianca": 0.99938
+ },
+ {
+  "arquivo": "15-Quarto/19.wav",
+  "classe": "quarto",
+  "python": "quarto",
+  "confianca": 0.96135
+ },
+ {
+  "arquivo": "15-Quarto/20.wav",
+  "classe": "quarto",
+  "python": null,
+  "confianca": 0.0
+ },
+ {
+  "arquivo": "15-Quarto/21.wav",
+  "classe": "quarto",
+  "python": "quarto",
+  "confianca": 0.97091
+ },
+ {
+  "arquivo": "15-Quarto/61.wav",
+  "classe": "quarto",
+  "python": "quarto",
+  "confianca": 0.95857
+ },
+ {
+  "arquivo": "15-Quarto/62.wav",
+  "classe": "quarto",
+  "python": null,
+  "confianca": 0.0
+ },
+ {
+  "arquivo": "15-Quarto/63.wav",
+  "classe": "quarto",
+  "python": "quarto",
+  "confianca": 0.56489
+ },
+ {
+  "arquivo": "15-Quarto/73.wav",
+  "classe": "quarto",
+  "python": "quarto",
+  "confianca": 0.98317
+ },
+ {
+  "arquivo": "15-Quarto/74.wav",
+  "classe": "quarto",
+  "python": "quarto",
+  "confianca": 0.99651
+ },
+ {
+  "arquivo": "15-Quarto/75.wav",
+  "classe": "quarto",
+  "python": "quarto",
+  "confianca": 0.99274
+ },
+ {
+  "arquivo": "15-Quarto/76.wav",
+  "classe": "quarto",
+  "python": "quarto",
+  "confianca": 0.99827
+ },
+ {
+  "arquivo": "15-Quarto/77.wav",
+  "classe": "quarto",
+  "python": "quarto",
+  "confianca": 0.99425
+ },
+ {
+  "arquivo": "15-Quarto/78.wav",
+  "classe": "quarto",
+  "python": "quarto",
+  "confianca": 0.99963
+ },
+ {
+  "arquivo": "15-Quarto/85.wav",
+  "classe": "quarto",
+  "python": "quarto",
+  "confianca": 0.9953
+ },
+ {
+  "arquivo": "15-Quarto/86.wav",
+  "classe": "quarto",
+  "python": "quarto",
+  "confianca": 0.9875
+ },
+ {
+  "arquivo": "15-Quarto/87.wav",
+  "classe": "quarto",
+  "python": "quarto",
+  "confianca": 0.99197
+ },
+ {
+  "arquivo": "15-Quarto/94.wav",
+  "classe": "quarto",
+  "python": "quarto",
+  "confianca": 0.94967
+ },
+ {
+  "arquivo": "15-Quarto/95.wav",
+  "classe": "quarto",
+  "python": "quarto",
+  "confianca": 0.98487
+ },
+ {
+  "arquivo": "15-Quarto/96.wav",
+  "classe": "quarto",
+  "python": "desconhecido",
+  "confianca": 0.4911
+ },
+ {
+  "arquivo": "16-Cozinha/130.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.9555
+ },
+ {
+  "arquivo": "16-Cozinha/131.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.85848
+ },
+ {
+  "arquivo": "16-Cozinha/132.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.99118
+ },
+ {
+  "arquivo": "16-Cozinha/25.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.99288
+ },
+ {
+  "arquivo": "16-Cozinha/26.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.51775
+ },
+ {
+  "arquivo": "16-Cozinha/27.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.9721
+ },
+ {
+  "arquivo": "16-Cozinha/4.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.99701
+ },
+ {
+  "arquivo": "16-Cozinha/5.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.98313
+ },
+ {
+  "arquivo": "16-Cozinha/52.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.53943
+ },
+ {
+  "arquivo": "16-Cozinha/53.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.9986
+ },
+ {
+  "arquivo": "16-Cozinha/54.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.99632
+ },
+ {
+  "arquivo": "16-Cozinha/6.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.94748
+ },
+ {
+  "arquivo": "16-Cozinha/64.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.95888
+ },
+ {
+  "arquivo": "16-Cozinha/65.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.95532
+ },
+ {
+  "arquivo": "16-Cozinha/66.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.75589
+ },
+ {
+  "arquivo": "16-Cozinha/7.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.97764
+ },
+ {
+  "arquivo": "16-Cozinha/73.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.96566
+ },
+ {
+  "arquivo": "16-Cozinha/74.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.6393
+ },
+ {
+  "arquivo": "16-Cozinha/75.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.81166
+ },
+ {
+  "arquivo": "16-Cozinha/8.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.99719
+ },
+ {
+  "arquivo": "16-Cozinha/9.wav",
+  "classe": "cozinha",
+  "python": "cozinha",
+  "confianca": 0.99416
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/13.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.99958
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/14.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.99927
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/15.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.99615
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/25.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.99382
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/26.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.99424
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/27.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.99249
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/46.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.99967
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/47.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.97809
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/48.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.99876
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/64.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.9985
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/65.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.98966
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/66.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.99905
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/7.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.99866
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/76.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.98783
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/77.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.98636
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/78.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.98983
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/8.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.99971
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/82.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.99029
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/83.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.99839
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/84.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.99875
+ },
+ {
+  "arquivo": "17-Ar-Condicionado/9.wav",
+  "classe": "ar-condicionado",
+  "python": "ar-condicionado",
+  "confianca": 0.99973
+ },
+ {
+  "arquivo": "18-TV/124.wav",
+  "classe": "tv",
+  "python": null,
+  "confianca": 0.0
+ },
+ {
+  "arquivo": "18-TV/125.wav",
+  "classe": "tv",
+  "python": "musica",
+  "confianca": 0.51543
+ },
+ {
+  "arquivo": "18-TV/126.wav",
+  "classe": "tv",
+  "python": "desconhecido",
+  "confianca": 0.39288
+ },
+ {
+  "arquivo": "18-TV/127.wav",
+  "classe": "tv",
+  "python": "tv",
+  "confianca": 0.64879
+ },
+ {
+  "arquivo": "18-TV/128.wav",
+  "classe": "tv",
+  "python": "tv",
+  "confianca": 0.65943
+ },
+ {
+  "arquivo": "18-TV/129.wav",
+  "classe": "tv",
+  "python": "tv",
+  "confianca": 0.93566
+ },
+ {
+  "arquivo": "18-TV/22.wav",
+  "classe": "tv",
+  "python": "tv",
+  "confianca": 0.98325
+ },
+ {
+  "arquivo": "18-TV/23.wav",
+  "classe": "tv",
+  "python": "tv",
+  "confianca": 0.58361
+ },
+ {
+  "arquivo": "18-TV/24.wav",
+  "classe": "tv",
+  "python": "tv",
+  "confianca": 0.54554
+ },
+ {
+  "arquivo": "18-TV/28.wav",
+  "classe": "tv",
+  "python": "tv",
+  "confianca": 0.99749
+ },
+ {
+  "arquivo": "18-TV/29.wav",
+  "classe": "tv",
+  "python": "tv",
+  "confianca": 0.98437
+ },
+ {
+  "arquivo": "18-TV/30.wav",
+  "classe": "tv",
+  "python": "tv",
+  "confianca": 0.89118
+ },
+ {
+  "arquivo": "18-TV/4.wav",
+  "classe": "tv",
+  "python": "tv",
+  "confianca": 0.9606
+ },
+ {
+  "arquivo": "18-TV/46.wav",
+  "classe": "tv",
+  "python": "tv",
+  "confianca": 0.91348
+ },
+ {
+  "arquivo": "18-TV/47.wav",
+  "classe": "tv",
+  "python": "tv",
+  "confianca": 0.67118
+ },
+ {
+  "arquivo": "18-TV/48.wav",
+  "classe": "tv",
+  "python": "tv",
+  "confianca": 0.85921
+ },
+ {
+  "arquivo": "18-TV/5.wav",
+  "classe": "tv",
+  "python": "tv",
+  "confianca": 0.93087
+ },
+ {
+  "arquivo": "18-TV/6.wav",
+  "classe": "tv",
+  "python": "tv",
+  "confianca": 0.96899
+ },
+ {
+  "arquivo": "18-TV/70.wav",
+  "classe": "tv",
+  "python": "tv",
+  "confianca": 0.66834
+ },
+ {
+  "arquivo": "18-TV/71.wav",
+  "classe": "tv",
+  "python": "tv",
+  "confianca": 0.62271
+ },
+ {
+  "arquivo": "18-TV/72.wav",
+  "classe": "tv",
+  "python": "tv",
+  "confianca": 0.97688
+ },
+ {
+  "arquivo": "19-Café/25.wav",
+  "classe": "cafe",
+  "python": "cafe",
+  "confianca": 0.97697
+ },
+ {
+  "arquivo": "19-Café/26.wav",
+  "classe": "cafe",
+  "python": "cafe",
+  "confianca": 0.99689
+ },
+ {
+  "arquivo": "19-Café/27.wav",
+  "classe": "cafe",
+  "python": "cafe",
+  "confianca": 0.98865
+ },
+ {
+  "arquivo": "19-Café/37.wav",
+  "classe": "cafe",
+  "python": "cafe",
+  "confianca": 0.99642
+ },
+ {
+  "arquivo": "19-Café/38.wav",
+  "classe": "cafe",
+  "python": "cafe",
+  "confianca": 0.99899
+ },
+ {
+  "arquivo": "19-Café/39.wav",
+  "classe": "cafe",
+  "python": "cafe",
+  "confianca": 0.93383
+ },
+ {
+  "arquivo": "19-Café/58.wav",
+  "classe": "cafe",
+  "python": "cafe",
+  "confianca": 0.55274
+ },
+ {
+  "arquivo": "19-Café/59.wav",
+  "classe": "cafe",
+  "python": "cafe",
+  "confianca": 0.96894
+ },
+ {
+  "arquivo": "19-Café/60.wav",
+  "classe": "cafe",
+  "python": "cafe",
+  "confianca": 0.99104
+ },
+ {
+  "arquivo": "19-Café/67.wav",
+  "classe": "cafe",
+  "python": "cafe",
+  "confianca": 0.99982
+ },
+ {
+  "arquivo": "19-Café/68.wav",
+  "classe": "cafe",
+  "python": "cafe",
+  "confianca": 0.99981
+ },
+ {
+  "arquivo": "19-Café/69.wav",
+  "classe": "cafe",
+  "python": "cafe",
+  "confianca": 0.99954
+ },
+ {
+  "arquivo": "19-Café/7.wav",
+  "classe": "cafe",
+  "python": "cafe",
+  "confianca": 0.99871
+ },
+ {
+  "arquivo": "19-Café/8.wav",
+  "classe": "cafe",
+  "python": "cafe",
+  "confianca": 0.99628
+ },
+ {
+  "arquivo": "19-Café/9.wav",
+  "classe": "cafe",
+  "python": "cafe",
+  "confianca": 0.98738
+ },
+ {
+  "arquivo": "19-Café/94.wav",
+  "classe": "cafe",
+  "python": "cafe",
+  "confianca": 0.56055
+ },
+ {
+  "arquivo": "19-Café/95.wav",
+  "classe": "cafe",
+  "python": "cafe",
+  "confianca": 0.84403
+ },
+ {
+  "arquivo": "19-Café/96.wav",
+  "classe": "cafe",
+  "python": "desconhecido",
+  "confianca": 0.25831
+ },
+ {
+  "arquivo": "19-Café/97.wav",
+  "classe": "cafe",
+  "python": "cafe",
+  "confianca": 0.99963
+ },
+ {
+  "arquivo": "19-Café/98.wav",
+  "classe": "cafe",
+  "python": "cafe",
+  "confianca": 0.99963
+ },
+ {
+  "arquivo": "19-Café/99.wav",
+  "classe": "cafe",
+  "python": "cafe",
+  "confianca": 0.99977
+ }
+]

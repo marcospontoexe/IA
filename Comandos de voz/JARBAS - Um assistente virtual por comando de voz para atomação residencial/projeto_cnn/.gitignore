@@ -1,0 +1,5 @@
+# Conjuntos de dados: são grandes (cerca de 65 MB) e o preparar_dados.py gera de novo a partir dos áudios
+dados/
+# ambiente virtual do Python
+.venv/
+.ipynb_checkpoints/
