@@ -94,7 +94,7 @@ O navegador responde igual ao Python nas 189 gravações, com diferença máxima
 
 ## Limitações
 
-- Testei esta página no Chrome e no Edge com gravações no lugar do microfone. Ainda não medi o acerto com gente falando.
+- Falando no microfone, a página funcionou bem no Chrome do Windows. No Edge, testei só com gravações no lugar do microfone. Ainda não medi o acerto com gente falando.
 - Às vezes ele recusa um comando certo: no teste, 18 dos 189 comandos viraram "outra palavra", contra 13 na MLP. Em compensação, só 3 foram trocados por outro comando, contra 16.
 - Depois de acordado, ele ainda pode confundir palavras que não são comandos com comandos.
 - Quase todas as gravações do treino vieram do microfone de uma Orange Pi. Com outros microfones, o acerto pode ser diferente.

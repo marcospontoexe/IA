@@ -35,8 +35,9 @@ a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 3px solid var(--aceso); outline-offset: 3px; border-radius: 6px; }
 
 .topo, main, .detalhes, .rodape { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
-.topo { display: flex; justify-content: space-between; align-items: baseline; padding-block: 1.1rem .5rem; }
+.topo { display: flex; flex-wrap: wrap; gap: 0 1.5rem; justify-content: space-between; align-items: baseline; padding-block: 1.1rem .5rem; }
 .topo h1 { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: .02em; }
+.topo nav { display: flex; flex-wrap: wrap; gap: 0 1.4rem; }
 .topo a { font-size: 1rem; }
 
 main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1rem 3.5rem; align-items: start; padding-block: .5rem 2rem; }

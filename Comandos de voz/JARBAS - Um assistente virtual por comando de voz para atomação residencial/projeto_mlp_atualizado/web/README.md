@@ -74,7 +74,7 @@ Fonte: `modelo/jarbas.json`, gravado pelo `exportar_web.py`. São as 189 gravaç
 
 O navegador responde igual ao Python nas 189 gravações reais do conjunto de teste, todas de comandos (os exemplos de outras palavras do teste são sintéticos), com diferença máxima de 0,0005 ponto percentual na confiança. Fonte: página `testes/`, no Chrome ([como abrir](#abrir-no-computador)).
 
-Falando no microfone, a versão anterior da rede funcionou bem no Chrome, no computador e no celular, e no Edge, no computador. Esse teste foi só de uso, sem medir o acerto, e ainda não o repeti com a rede atual.
+Falando no microfone, a rede atual funcionou bem no Chrome do Windows. A versão anterior também funcionou no Chrome do celular e no Edge do computador, onde ainda não repeti o teste. Esses testes foram só de uso, sem medir o acerto.
 
 ## Limitações
 
